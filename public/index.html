@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthMind HQ — AI Agent Office & TikTok Financial Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">WM</div>
+        <div>
+          <div class="brand-title">WealthMind HQ</div>
+          <div class="brand-sub">TikTok AI Agent Office</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="office">
+          <span class="nav-icon">🏢</span>
+          <span>AI Office Room</span>
+        </button>
+        <button class="nav-item" data-view="research">
+          <span class="nav-icon">📈</span>
+          <span>Research & Growth</span>
+        </button>
+        <button class="nav-item" data-view="studio">
+          <span class="nav-icon">🎨</span>
+          <span>TikTok Studio</span>
+        </button>
+        <button class="nav-item" data-view="scheduler">
+          <span class="nav-icon">📅</span>
+          <span>Schedule & Pipeline</span>
+          <span class="nav-badge" id="nav-queue-count">3</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>TikTok & AI Setup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-team">
+        <div class="sidebar-section-label">ACTIVE AI TEAM (4)</div>
+        <div id="sidebar-agent-list" class="mini-agent-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="tiktok-pill">
+          <span class="pulse-dot"></span>
+          <span id="sidebar-handle">@wealthmind.id</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Command Header -->
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">AI Agent Office & Command Center</h1>
+          <p id="page-subtitle">4 AI Agent bekerja kolaboratif meriset, mendesain, & menjadwalkan konten finansial TikTok Anda.</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="autopilot-toggle" title="Agent akan otomatis rapat & membuat ide baru secara berkala">
+            <input type="checkbox" id="autopilot-checkbox" />
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Auto-Pilot</span>
+          </label>
+          <button id="btn-run-cycle" class="btn btn-primary">
+            ⚡ Run Research & Brainstorm
+          </button>
+        </div>
+      </header>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">TikTok Monthly Views</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-views">1.48M</span>
+            <span class="kpi-trend positive" id="kpi-views-growth">+184%</span>
+          </div>
+          <div class="kpi-meta">Fokus: Wealth & Financial Habits</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Followers</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-followers">42.8K</span>
+            <span class="kpi-trend positive" id="kpi-followers-growth">+6.4K</span>
+          </div>
+          <div class="kpi-meta">Organik dari Carousel FYP</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg. Save Rate</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-saverate">8.9%</span>
+            <span class="kpi-trend neutral">Top 5% Niche</span>
+          </div>
+          <div class="kpi-meta">Sinyal utama algoritma TikTok</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Content Queue</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-queue">3 Posts</span>
+            <span class="kpi-trend accent">Prime Time WIB</span>
+          </div>
+          <div class="kpi-meta">Dikelola Sinta (PM) & Nadia</div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: AI OFFICE ROOM -->
+      <section id="view-office" class="view-section active">
+        <div class="office-layout">
+          <div class="panel office-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Live Virtual Office Floorplan</h2>
+                <span class="panel-sub">Klik avatar agent untuk inspeksi atau kirim brief langsung ke War Room</span>
+              </div>
+              <div class="office-controls">
+                <button class="btn btn-ghost btn-sm" id="btn-gather-meeting">🤝 Gather War Room</button>
+                <button class="btn btn-ghost btn-sm" id="btn-return-desks">💻 Back to Desks</button>
+              </div>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="office-canvas"></canvas>
+            </div>
+            <div class="brief-bar">
+              <input type="text" id="custom-brief-input" placeholder="Beri instruksi topik ke tim AI (contoh: Cara bebas utang pinjol & mulai dana darurat)..." />
+              <button id="btn-send-brief" class="btn btn-accent">Kirim Brief ke Tim</button>
+            </div>
+          </div>
+
+          <div class="right-column">
+            <!-- Selected Agent Inspector -->
+            <div class="panel inspector-panel" id="agent-inspector"></div>
+
+            <!-- Live Inter-Agent Comms -->
+            <div class="panel comms-panel">
+              <div class="panel-header">
+                <h2>Live Inter-Agent Comms</h2>
+                <span class="live-chip">● LIVE</span>
+              </div>
+              <div id="comms-feed" class="comms-feed"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: RESEARCH & GROWTH LAB -->
+      <section id="view-research" class="view-section">
+        <div class="research-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>TikTok Viral Trend Radar (Nadia's Research)</h2>
+                <span class="panel-sub">Topik finansial Indonesia dengan momentum views tertinggi minggu ini</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btn-refresh-research">🔄 Scan Ulang Tren</button>
+            </div>
+            <div id="trend-list" class="trend-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Proyeksi Pertumbuhan Views (7 Minggu)</h2>
+                <span class="panel-sub">Dampak konsistensi 1 post/hari + optimasi hook & carousel</span>
+              </div>
+            </div>
+            <div id="growth-chart-box" class="growth-chart-box"></div>
+            <div class="insight-box">
+              <div class="insight-title">💡 Rekomendasi Algoritma TikTok dari Nadia & Raka</div>
+              <ul>
+                <li><strong>Hook 3 Detik:</strong> Gunakan kontras ("Terlihat kaya vs Benar-benar kaya") atau angka spesifik ("3 Rekening", "24 Jam").</li>
+                <li><strong>Format Terbaik:</strong> TikTok Photo Mode Carousel (5 slide) menghasilkan <em>save rate</em> 2.8x lebih tinggi dari video bicara biasa untuk quotes & edukasi uang.</li>
+                <li><strong>Jam Prime Time WIB:</strong> 12:15 WIB (jam istirahat) & 19:30–20:00 WIB (jam santai evaluasi diri).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TIKTOK CONTENT STUDIO -->
+      <section id="view-studio" class="view-section">
+        <div class="studio-layout">
+          <!-- Post selector list -->
+          <div class="panel studio-list-panel">
+            <div class="panel-header">
+              <h2>Daftar Konten</h2>
+            </div>
+            <div id="studio-post-list" class="studio-post-list"></div>
+          </div>
+
+          <!-- Interactive 9:16 TikTok Phone Mockup -->
+          <div class="panel studio-preview-panel">
+            <div class="panel-header">
+              <div>
+                <h2>TikTok 9:16 Carousel Preview</h2>
+                <span class="panel-sub">Desain otomatis oleh Bima (Product Designer)</span>
+              </div>
+              <div class="studio-export-btns">
+                <button class="btn btn-ghost btn-sm" id="btn-export-slide">⬇️ Download Slide PNG</button>
+                <button class="btn btn-primary btn-sm" id="btn-publish-studio">🚀 Publish ke TikTok</button>
+              </div>
+            </div>
+
+            <div class="phone-stage">
+              <div class="tiktok-phone">
+                <div class="phone-notch"></div>
+                <canvas id="studio-preview-canvas" width="1080" height="1920"></canvas>
+                <div class="tiktok-overlay-ui">
+                  <div class="tt-right-icons">
+                    <span>❤️<small>48.2K</small></span>
+                    <span>💬<small>1.4K</small></span>
+                    <span>🔖<small>34.1K</small></span>
+                    <span>↗️<small>9.8K</small></span>
+                  </div>
+                  <div class="tt-bottom-meta">
+                    <div class="tt-handle" id="preview-tt-handle">@wealthmind.id</div>
+                    <div class="tt-caption" id="preview-tt-caption"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="slide-controls">
+                <button class="btn btn-ghost btn-sm" id="btn-prev-slide">← Slide Sebelumnya</button>
+                <span id="slide-counter" class="slide-counter">Slide 1 / 5</span>
+                <button class="btn btn-ghost btn-sm" id="btn-next-slide">Slide Berikutnya →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide & Caption Editor -->
+          <div class="panel studio-editor-panel">
+            <div class="panel-header">
+              <h2>Editor Copy & Visual</h2>
+            </div>
+            <div class="editor-form">
+              <div class="form-group">
+                <label>Tema Visual (Bima's Presets)</label>
+                <div id="theme-picker" class="theme-picker"></div>
+              </div>
+              <div class="form-group">
+                <label>Tag Slide</label>
+                <input type="text" id="edit-slide-tag" />
+              </div>
+              <div class="form-group">
+                <label>Headline Slide</label>
+                <textarea id="edit-slide-headline" rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Body Copy Slide</label>
+                <textarea id="edit-slide-body" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Caption TikTok</label>
+                <textarea id="edit-post-caption" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Hashtags</label>
+                <input type="text" id="edit-post-hashtags" />
+              </div>
+              <div class="editor-actions">
+                <button class="btn btn-accent" id="btn-save-edits">💾 Simpan Perubahan</button>
+                <button class="btn btn-ghost" id="btn-copy-caption">📋 Copy Caption</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SCHEDULE & PIPELINE -->
+      <section id="view-scheduler" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Content Pipeline & TikTok Auto-Scheduler (Sinta — PM)</h2>
+              <span class="panel-sub">Kelola jadwal tayang prime-time WIB, approval, dan status publikasi</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-scheduler-generate">+ Buat Post Baru via AI Team</button>
+          </div>
+          <div class="pipeline-columns" id="pipeline-columns"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SETTINGS -->
+      <section id="view-settings" class="view-section">
+        <div class="settings-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Profil Akun TikTok & Mode Publikasi</h2>
+            </div>
+            <div class="editor-form">
+              <div class="form-group">
+                <label>TikTok Account Handle</label>
+                <input type="text" id="set-handle" placeholder="@wealthmind.id" />
+              </div>
+              <div class="form-group">
+                <label>Fokus Niche & Persona</label>
+                <input type="text" id="set-niche" />
+              </div>
+              <div class="form-group">
+                <label>Mode Publikasi Agent</label>
+                <select id="set-publish-mode">
+                  <option value="approval">Approval Manual (Sinta minta persetujuan sebelum tayang)</option>
+                  <option value="autopublish">Full Autonomous Auto-Publish saat jadwal tiba</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Integrasi Live API (Opsional)</h2>
+            </div>
+            <div class="editor-form">
+              <div class="form-group">
+                <label>Gemini API Key (untuk ide & copywriting AI real-time)</label>
+                <input type="password" id="set-gemini-key" placeholder="AIza... (kosongkan untuk mode engine lokal bawaan)" />
+              </div>
+              <div class="form-group">
+                <label>TikTok Content Posting API Access Token</label>
+                <input type="password" id="set-tiktok-token" placeholder="act.xxx... (kosongkan untuk mode simulasi + export PNG)" />
+              </div>
+              <p class="settings-note">
+                Semua pengaturan & jadwal disimpan aman secara lokal di <code>data/state.json</code>. Tanpa API key pun, keempat agent sudah langsung bisa melakukan riset, brainstorming, membuat slide 1080×1920 PNG, dan menjadwalkan konten.
+              </p>
+              <div class="editor-actions">
+                <button class="btn btn-primary" id="btn-save-settings">💾 Simpan Pengaturan</button>
+                <button class="btn btn-ghost" id="btn-reset-demo">↺ Reset Demo Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/office.js"></script>
+  <script src="js/studio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
