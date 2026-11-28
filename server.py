@@ -140,7 +140,7 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
                     api_key=api_key,
                     topic=payload.get("topic", "Kebiasaan finansial membangun wealth dari nol"),
                     pillar=payload.get("pillar", "Wealth Mindset"),
-                    account_handle=payload.get("accountHandle", "@wealthmind.id"),
+                    account_handle=payload.get("accountHandle", "@bangunfinansial.id"),
                 )
                 self._send_json({"mode": "gemini", "post": result})
             except Exception as e:

@@ -186,7 +186,7 @@
     const queued = state.posts.filter((p) => p.status !== "published").length;
     $("kpi-queue").textContent = `${queued} Posts`;
     $("nav-queue-count").textContent = state.posts.length;
-    $("sidebar-handle").textContent = state.settings.accountHandle || "@wealthmind.id";
+    $("sidebar-handle").textContent = state.settings.accountHandle || "@bangunfinansial.id";
   }
 
   function renderResearch() {
@@ -285,7 +285,7 @@
       state.settings.accountHandle
     );
 
-    $("preview-tt-handle").textContent = state.settings.accountHandle || "@wealthmind.id";
+    $("preview-tt-handle").textContent = state.settings.accountHandle || "@bangunfinansial.id";
     $("preview-tt-caption").textContent = `${post.caption} ${(post.hashtags || []).join(" ")}`;
     $("slide-counter").textContent = `Slide ${currentSlideIdx + 1} / ${post.slides.length}`;
 
@@ -544,7 +544,7 @@
   }
 
   function setupSettings() {
-    $("set-handle").value = state.settings.accountHandle || "@wealthmind.id";
+    $("set-handle").value = state.settings.accountHandle || "@bangunfinansial.id";
     $("set-niche").value = state.settings.niche || "";
     $("set-publish-mode").value = state.settings.autoPublishMode || "approval";
     $("set-gemini-key").value = state.settings.geminiApiKey || "";
@@ -552,7 +552,7 @@
     $("autopilot-checkbox").checked = !!state.settings.autoPilot;
 
     $("btn-save-settings").addEventListener("click", () => {
-      state.settings.accountHandle = $("set-handle").value.trim() || "@wealthmind.id";
+      state.settings.accountHandle = $("set-handle").value.trim() || "@bangunfinansial.id";
       state.settings.niche = $("set-niche").value.trim();
       state.settings.autoPublishMode = $("set-publish-mode").value;
       state.settings.geminiApiKey = $("set-gemini-key").value.trim();

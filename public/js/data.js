@@ -286,7 +286,7 @@ window.WEALTH_DATA = {
 
     return {
       settings: {
-        accountHandle: "@wealthmind.id",
+        accountHandle: "@bangunfinansial.id",
         niche: "Wealth Building, Personal Finance & Financial Habits",
         autoPilot: false,
         autoPublishMode: "approval",
@@ -324,7 +324,7 @@ window.WEALTH_DATA = {
             { tag: "REKENING 1", headline: "Rekening Hidup (60%)", body: "Khusus makan, kos/cicilan, transport, dan tagihan wajib. Hanya ini yang boleh ada di e-wallet." },
             { tag: "REKENING 2", headline: "Rekening Masa Depan (25%)", body: "Dana darurat & investasi otomatis di hari pertama gajian. Jangan pasang kartu debit untuk belanja." },
             { tag: "REKENING 3", headline: "Rekening Reward (15%)", body: "Ngopi, nongkrong, self-reward tanpa rasa bersalah—selama tidak menyentuh Rekening 1 & 2." },
-            { tag: "SIMPAN INI", headline: "Disiplin itu berat. Sistem yang baik itu otomatis.", body: "Follow @wealthmind.id untuk kebiasaan finansial harian yang bikin hidup lebih tenang." }
+            { tag: "SIMPAN INI", headline: "Disiplin itu berat. Sistem yang baik itu otomatis.", body: "Follow @bangunfinansial.id untuk kebiasaan finansial harian yang bikin hidup lebih tenang." }
           ]
         },
         {

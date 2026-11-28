@@ -30,7 +30,7 @@ window.TikTokStudio = {
     // Top header: account & slide indicator
     ctx.fillStyle = theme.muted;
     ctx.font = "600 32px Inter, system-ui, sans-serif";
-    ctx.fillText(accountHandle || "@wealthmind.id", 110, 230);
+    ctx.fillText(accountHandle || "@bangunfinansial.id", 110, 230);
 
     ctx.textAlign = "right";
     ctx.fillStyle = theme.accent;
