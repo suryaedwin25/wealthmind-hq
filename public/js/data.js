@@ -182,10 +182,200 @@ window.WEALTH_DATA = {
       viralScore: 93,
       competition: "Sedang",
       hookIdea: "Dulu gaji 4 juta habis. Sekarang gaji 10 juta tetap habis. Masalahnya bukan di angkanya.",
-      bestFormat: "Carousel Storytelling • Relatable",
+      bestFormat: "TikTok Video 9:16 (16s Motion)",
       estViews: "240K - 580K"
+    },
+    {
+      id: "tr-8",
+      topic: "Sandwich Generation: Tetap Bantu Orang Tua Tanpa Mengorbankan Masa Depan",
+      pillar: "Money Management",
+      growth: "+510%",
+      viralScore: 98,
+      competition: "Rendah",
+      hookIdea: "Bantu orang tua itu mulia, tapi kalau kamu ikut bangkrut, siapa yang akan menolong mereka nanti?",
+      bestFormat: "TikTok Video 9:16 (16s Motion)",
+      estViews: "400K - 1.1M"
+    },
+    {
+      id: "tr-9",
+      topic: "Emas vs Reksadana Pasar Uang untuk Pemula Modal Rp100 Ribu",
+      pillar: "Investasi Pemula",
+      growth: "+380%",
+      viralScore: 95,
+      competition: "Rendah",
+      hookIdea: "Punya uang dingin 100 ribu tiap minggu? Ini bedanya kalau ditaruh di Emas vs Reksadana selama 3 tahun.",
+      bestFormat: "TikTok Carousel (5 Slides)",
+      estViews: "280K - 690K"
+    },
+    {
+      id: "tr-10",
+      topic: "Audit Langganan & Biaya Siluman yang Diam-Diam Sedot Rp500rb/Bulan",
+      pillar: "Financial Habits",
+      growth: "+330%",
+      viralScore: 94,
+      competition: "Sangat Rendah",
+      hookIdea: "Coba cek mutasi bank 30 hari terakhir—kamu bakal kaget berapa banyak uang hilang untuk hal yang lupa kamu pakai.",
+      bestFormat: "TikTok Carousel (5 Slides)",
+      estViews: "210K - 540K"
+    },
+    {
+      id: "tr-11",
+      topic: "Rumus 10 Menit Money Date Setiap Minggu Malam",
+      pillar: "Financial Habits",
+      growth: "+270%",
+      viralScore: 92,
+      competition: "Sangat Rendah",
+      hookIdea: "Orang yang tenang soal uang bukan yang gajinya paling besar—tapi yang rutin cek keuangannya 10 menit tiap Minggu.",
+      bestFormat: "TikTok Video 9:16 (16s Motion)",
+      estViews: "190K - 480K"
+    },
+    {
+      id: "tr-12",
+      topic: "Beli Rumah KPR 20 Tahun vs Sewa & Investasi Selisihnya",
+      pillar: "Build Wealth",
+      growth: "+445%",
+      viralScore: 97,
+      competition: "Sedang",
+      hookIdea: "Jangan buru-buru ambil KPR cuma karena gengsi—hitung dulu total bunga 20 tahunnya biar tidak kaget.",
+      bestFormat: "TikTok Video 9:16 (16s Motion)",
+      estViews: "360K - 950K"
+    },
+    {
+      id: "tr-13",
+      topic: "Kenapa Uang Dingin Wajib Dipisah Sebelum Mulai Investasi",
+      pillar: "Investasi Pemula",
+      growth: "+260%",
+      viralScore: 91,
+      competition: "Rendah",
+      hookIdea: "Kesalahan fatal investor pemula: pakai uang buat makan bulan depan untuk masuk aset berisiko.",
+      bestFormat: "TikTok Carousel (5 Slides)",
+      estViews: "170K - 420K"
+    },
+    {
+      id: "tr-14",
+      topic: "Psikologi FOMO & Flexing: Cara Berhenti Beli Barang demi Validasi",
+      pillar: "Wealth Mindset",
+      growth: "+390%",
+      viralScore: 96,
+      competition: "Rendah",
+      hookIdea: "Kita sering beli barang yang tidak kita butuhkan, dengan uang yang belum kita punya, demi pujian orang yang tidak kita sukai.",
+      bestFormat: "TikTok Video 9:16 (16s Motion)",
+      estViews: "310K - 820K"
+    },
+    {
+      id: "tr-15",
+      topic: "3 Skill Penghasil Side Income di 2026 Tanpa Harus Resign",
+      pillar: "Build Wealth",
+      growth: "+485%",
+      viralScore: 97,
+      competition: "Sedang",
+      hookIdea: "Berhemat ada batasnya, tapi menaikkan income tidak ada batasnya. Mulai bangun skill kedua di jam pulang kerja.",
+      bestFormat: "TikTok Carousel (5 Slides)",
+      estViews: "340K - 880K"
+    },
+    {
+      id: "tr-16",
+      topic: "Aturan 1% Lebih Kaya: Kebiasaan Mikro yang Mengubah Hidup dalam 1 Tahun",
+      pillar: "Wealth Mindset",
+      growth: "+305%",
+      viralScore: 93,
+      competition: "Sangat Rendah",
+      hookIdea: "Kamu tidak butuh perubahan ekstrem untuk bebas finansial—cukup perbaiki 1% kebiasaan uangmu setiap minggu.",
+      bestFormat: "TikTok Video 9:16 (16s Motion)",
+      estViews: "230K - 570K"
     }
   ],
+
+  // Dynamic Synthesizer: Builds a completely tailored 5-slide TikTok post for ANY topic or live trend
+  synthesizePostFromTopic: function (topic, pillar, hookOverride, formatOverride) {
+    const cleanTopic = (topic || "Kebiasaan Finansial Cerdas").trim();
+    const chosenPillar = pillar || "Wealth Mindset";
+    const themes = ["midnight-gold", "emerald-wealth", "obsidian-minimal", "editorial-ivory"];
+    const theme = themes[Math.floor(Math.random() * themes.length)];
+    const isVideo = (formatOverride || "").toLowerCase().includes("video") || Math.random() > 0.45;
+    const format = isVideo ? "TikTok Video 9:16 (16s Motion)" : "TikTok Carousel (5 Slides)";
+    const primeSlots = ["12:15 WIB", "18:30 WIB", "19:30 WIB", "20:00 WIB"];
+    const bestTime = primeSlots[Math.floor(Math.random() * primeSlots.length)];
+    const viralScore = 91 + Math.floor(Math.random() * 8);
+
+    const hook = hookOverride || `Banyak orang salah langkah soal "${cleanTopic}"—padahal satu perubahan kecil ini bisa menyelamatkan cashflow-mu.`;
+
+    const pillarBlueprints = {
+      "Investasi Pemula": {
+        slides: [
+          { tag: "HOOK", headline: cleanTopic, body: hook },
+          { tag: "MITOS UMUM", headline: "Jangan tunggu punya modal puluhan juta untuk mulai.", body: "Yang paling menentukan di investasi bukan besar modal awal, tapi konsistensi & waktu compounding." },
+          { tag: "PRINSIP AMAN", headline: "Pahami risiko & pakai 100% uang dingin.", body: "Pastikan dana darurat sudah aman dulu agar kamu tidak panik menjual aset saat pasar turun." },
+          { tag: "LANGKAH NYATA", headline: "Otomatiskan investasi di hari gajian (DCA).", body: "Sisihkan 10–20% penghasilan secara rutin tiap bulan tanpa perlu menebak waktu terbaik pasar." },
+          { tag: "SIMPAN INI", headline: "Waktu terbaik menanam pohon aset adalah hari ini.", body: "Follow @bangunfinansial.id untuk panduan investasi pemula yang tenang & terukur." }
+        ],
+        hashtags: ["#investasipemula", "#bangunfinansial", "#reksadana", "#emas", "#compoundinterest"]
+      },
+      "Money Management": {
+        slides: [
+          { tag: "REALITA", headline: cleanTopic, body: hook },
+          { tag: "AKAR MASALAH", headline: "Bukan cuma soal gaji—tapi soal ke mana uang mengalir.", body: "Tanpa batas anggaran yang jelas, kebocoran kecil harian pelan-pelan menghabiskan 30% penghasilan." },
+          { tag: "SISTEM BARU", headline: "Pisahkan pos wajib, pos masa depan, & pos hiburan.", body: "Begitu uang masuk, langsung kunci tabungan di depan sebelum mulai belanja kebutuhan harian." },
+          { tag: "EVALUASI 10 MENIT", headline: "Lakukan cek cashflow rutin setiap Minggu malam.", body: "Catat 3 pengeluaran terbesar minggu ini dan potong 1 kebiasaan yang tidak memberi nilai tambah." },
+          { tag: "AKSI HARI INI", headline: "Kendalikan uangmu, atau uang yang mengendalikan hidupmu.", body: "Simpan & follow @bangunfinansial.id biar makin rapi mengatur keuangan!" }
+        ],
+        hashtags: ["#aturkeuangan", "#cashflow", "#bangunfinansial", "#manajemenkeuangan", "#antiboncos"]
+      },
+      "Financial Habits": {
+        slides: [
+          { tag: "HABIT BARU", headline: cleanTopic, body: hook },
+          { tag: "KENAPA SULIT", headline: "Mengandalkan niat saja hampir selalu kalah oleh emosi.", body: "Iklan, diskon, dan FOMO dirancang untuk membuatmu mengambil keputusan finansial secara impulsif." },
+          { tag: "ATURAN MIKRO", headline: "Pasang jeda & sistem otomatis di rekeningmu.", body: "Buat kebiasaan baik jadi mudah (auto-debet tabungan) dan kebiasaan boros jadi sedikit ribet." },
+          { tag: "EFEK 1 TAHUN", headline: "Kebiasaan kecil Rp25rb/hari = Rp9 juta+ setahun.", body: "Saat dilakukan konsisten, perubahan 1% per minggu menciptakan jarak kekayaan yang masif." },
+          { tag: "SIMPAN INI", headline: "Masa depan finansialmu adalah cerminan kebiasaan harianmu.", body: "Follow @bangunfinansial.id untuk 1 kebiasaan uang sehat setiap hari." }
+        ],
+        hashtags: ["#kebiasaanfinansial", "#financialhabits", "#bangunfinansial", "#tipskeuangan", "#hematcerdas"]
+      },
+      "Build Wealth": {
+        slides: [
+          { tag: "WEALTH", headline: cleanTopic, body: hook },
+          { tag: "PERSPEKTIF", headline: "Berhemat menyelamatkan uang. Aset & skill melipatgandakannya.", body: "Fokus bangun 2 mesin sekaligus: tingkatkan nilai dirimu dan alihkan surplusnya ke aset produktif." },
+          { tag: "STRATEGI", headline: "Beli aset dulu, biarkan hasil aset yang beli gaya hidup.", body: "Jangan tukar waktu kerja kerasmu dengan liabilitas yang nilainya terus turun tiap tahun." },
+          { tag: "EKSEKUSI", headline: "Sisihkan 1 jam/hari untuk upgrade skill penghasil income.", body: "Tambahan income yang langsung diinvestasikan mempercepat target kebebasan finansial 3x lipat." },
+          { tag: "QUOTE", headline: "Bangun aset dalam diam. Nikmati ketenangannya seumur hidup.", body: "Save & follow @bangunfinansial.id untuk strategi bangun wealth dari nol." }
+        ],
+        hashtags: ["#buildwealth", "#bangunaset", "#bangunfinansial", "#financialfreedom", "#sideincome"]
+      }
+    };
+
+    const bp = pillarBlueprints[chosenPillar] || {
+      slides: [
+        { tag: "MINDSET", headline: cleanTopic, body: hook },
+        { tag: "POLA PIKIR", headline: "Orang yang tenang finansial fokus pada nilai, bukan gengsi.", body: "Validasi sosial hanya bertahan 5 menit, tapi beban cicilannya bisa menghantui berbulan-bulan." },
+        { tag: "PRINSIP INTI", headline: "Uang adalah alat membeli waktu dan pilihan hidup.", body: "Semakin sehat fondasi keuanganmu, semakin bebas kamu menentukan arah hidupmu sendiri." },
+        { tag: "LANGKAH PERTAMA", headline: "Mulai dari 1 keputusan finansial sadar hari ini.", body: "Tanya ke diri sendiri sebelum bayar: apakah ini mendekatkanku ke kebebasan finansial?" },
+        { tag: "REFLEKSI", headline: "Kaya bukan soal pamer, tapi soal hidup tanpa cemas.", body: "Simpan & kirim ke teman yang lagi sama-sama bangun masa depan bareng @bangunfinansial.id." }
+      ],
+      hashtags: ["#wealthmindset", "#bangunfinansial", "#edukasikeuangan", "#mindsetkaya", "#tiktokedukasi"]
+    };
+
+    return {
+      title: cleanTopic.length > 56 ? cleanTopic.slice(0, 56) + "…" : cleanTopic,
+      pillar: chosenPillar,
+      hook,
+      format,
+      viralScore,
+      estViews: `${180 + Math.floor(Math.random() * 220)}K - ${480 + Math.floor(Math.random() * 450)}K`,
+      bestTime,
+      theme,
+      audioVibe: isVideo ? "Cinematic Minimalist Piano • 90 BPM" : "Warm Lo-Fi Focus • 88 BPM",
+      researchNote: `Diramu khusus dari eksplorasi tren terbaru untuk memperluas jangkauan pillar ${chosenPillar} di @bangunfinansial.id.`,
+      caption: `${hook} Simpan post ini biar nggak lupa dipraktikkan bulan ini! Menurut kamu bagian mana yang paling relate?`,
+      hashtags: bp.hashtags,
+      slides: bp.slides,
+      dialogue: [
+        { agent: "nadia", text: `Aku baru scan tren terbaru: topik "${cleanTopic.slice(0, 42)}" lagi punya momentum tinggi & kompetisinya masih longgar!` },
+        { agent: "raka", text: `Menarik! Aku ramu angle baru khusus pilar ${chosenPillar} biar beda dari post kita sebelumnya, dengan hook: "${hook.slice(0, 68)}..."` },
+        { agent: "bima", text: `Untuk topik ini aku pilih format ${isVideo ? "Video Motion 9:16" : "Carousel 5 Slide"} tema ${theme} supaya stop-scroll rate maksimal.` },
+        { agent: "sinta", text: `Cakep! Ini sekaligus menyeimbangkan pilar konten @bangunfinansial.id. Aku jadwalkan di prime time ${bestTime}!` }
+      ]
+    };
+  },
 
   ambientBanter: [
     {

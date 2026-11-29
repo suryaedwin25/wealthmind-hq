@@ -10,7 +10,8 @@
   let ambientBusy = false;
   let banterCursor = 0;
   let autoPilotInterval = null;
-  let bankCursor = 0;
+  let liveTrendsCache = [];
+  let seenExploreIds = new Set();
 
   const $ = (id) => document.getElementById(id);
 
@@ -194,28 +195,66 @@
     $("sidebar-handle").textContent = state.settings.accountHandle || "@bangunfinansial.id";
   }
 
+  async function fetchLiveTrends(forceRefresh = false) {
+    if (liveTrendsCache.length && !forceRefresh) return liveTrendsCache;
+    try {
+      const res = await fetch("/api/research/live");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.trends) && data.trends.length) {
+          liveTrendsCache = data.trends;
+          return liveTrendsCache;
+        }
+      }
+    } catch {}
+    return [];
+  }
+
+  function getAllFreshTrends() {
+    const existingTitles = new Set(state.posts.map((p) => (p.title || "").toLowerCase().slice(0, 28)));
+    const combined = [...liveTrendsCache, ...window.WEALTH_DATA.trendRadar];
+    const unused = combined.filter((t) => !existingTitles.has((t.topic || "").toLowerCase().slice(0, 28)));
+    return unused.length >= 3 ? unused : combined;
+  }
+
+  function getUnderrepresentedPillar() {
+    const counts = {
+      "Wealth Mindset": 0,
+      "Money Management": 0,
+      "Financial Habits": 0,
+      "Investasi Pemula": 0,
+      "Build Wealth": 0
+    };
+    state.posts.forEach((p) => {
+      if (counts[p.pillar] !== undefined) counts[p.pillar] += 1;
+    });
+    return Object.entries(counts).sort((a, b) => a[1] - b[1])[0][0];
+  }
+
   function renderResearch() {
     const list = $("trend-list");
     list.innerHTML = "";
-    window.WEALTH_DATA.trendRadar.forEach((tr) => {
+    const allTrends = getAllFreshTrends().slice(0, 10);
+    allTrends.forEach((tr) => {
       const card = document.createElement("div");
       card.className = "trend-card";
       card.innerHTML = `
         <div>
-          <div class="trend-title">${tr.topic}</div>
+          <div class="trend-title">${tr.isLive ? "🔴 " : ""}${tr.topic}</div>
           <div class="trend-hook">"${tr.hookIdea}"</div>
           <div class="trend-pills">
+            ${tr.source ? `<span class="pill" style="color:#38bdf8;">${tr.source}</span>` : ""}
             <span class="pill green">Growth ${tr.growth}</span>
             <span class="pill gold">Viral Score ${tr.viralScore}/100</span>
             <span class="pill">${tr.pillar}</span>
-            <span class="pill">Est. ${tr.estViews}</span>
+            <span class="pill">${tr.bestFormat || "Video / Carousel"}</span>
           </div>
         </div>
         <button class="btn btn-primary btn-sm">⚡ Jadikan Post</button>
       `;
       card.querySelector("button").addEventListener("click", () => {
         document.querySelector('.nav-item[data-view="office"]').click();
-        runAgentBrainstormCycle(tr.topic, tr.pillar);
+        runAgentBrainstormCycle(tr.topic, tr.pillar, tr.hookIdea, tr.bestFormat);
       });
       list.appendChild(card);
     });
@@ -503,26 +542,50 @@
   // Multi-Agent Autonomous Brainstorm & Research Cycle
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  async function runAgentBrainstormCycle(customTopic, customPillar) {
+  async function runAgentBrainstormCycle(customTopic, customPillar, hookOverride, formatOverride) {
     if (cycleRunning) {
       showToast("Tim AI sedang menjalankan sesi brainstorming. Tunggu sebentar...");
       return;
     }
     cycleRunning = true;
     $("btn-run-cycle").disabled = true;
-    $("btn-run-cycle").textContent = "⏳ Tim Sedang Rapat...";
+    $("btn-run-cycle").textContent = "⏳ Tim Sedang Riset...";
 
     try {
-      // Phase 1: Gather in War Room
-      office.gatherForMeeting("PHASE 1/4 • WAR ROOM RESEARCH & IDEATION");
+      // Phase 1: Gather in War Room + Fetch Live Trends if no custom topic
+      office.gatherForMeeting("PHASE 1/4 • WAR ROOM LIVE RESEARCH & STRATEGY");
+      const targetPillar = customPillar || getUnderrepresentedPillar();
       addComm("sinta", "MEETING", customTopic
         ? `Brief baru masuk: "${customTopic}". Semua merapat ke War Room sekarang!`
-        : "Waktunya siklus riset & ide konten baru! Semua merapat ke War Room.");
-      office.say("sinta", "Tim, merapat ke War Room! Kita siapkan post FYP berikutnya.", 4.5);
+        : `Pilar "${targetPillar}" masih kurang di feed kita. Nadia, cari tren segar yang belum pernah kita bahas!`);
+      office.say("sinta", customTopic ? "Tim, merapat! Kita eksekusi brief baru ini." : `Tim, kita butuh ide segar di pilar ${targetPillar}!`, 4.5);
       renderInspector();
-      await wait(2400);
 
-      // Try Gemini API if configured, otherwise pull from rich local bank
+      if (!customTopic) {
+        await fetchLiveTrends(true);
+      }
+      await wait(1800);
+
+      // Pick a guaranteed fresh topic if none provided
+      let chosenTopic = customTopic;
+      let chosenPillar = targetPillar;
+      let chosenHook = hookOverride;
+      let chosenFormat = formatOverride;
+
+      if (!chosenTopic) {
+        const pool = getAllFreshTrends();
+        const pillarMatch = pool.filter((t) => t.pillar === targetPillar);
+        const pickFrom = pillarMatch.length ? pillarMatch : pool;
+        const picked = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+        if (picked) {
+          chosenTopic = picked.topic;
+          chosenPillar = picked.pillar;
+          chosenHook = picked.hookIdea;
+          chosenFormat = picked.bestFormat;
+        }
+      }
+
+      // Try Gemini API if configured, otherwise dynamically synthesize tailored content (never repeating!)
       let generated = null;
       if (state.settings.geminiApiKey) {
         try {
@@ -531,8 +594,8 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               geminiApiKey: state.settings.geminiApiKey,
-              topic: customTopic || "Kebiasaan finansial harian untuk bangun wealth dari nol",
-              pillar: customPillar || "Wealth Mindset",
+              topic: chosenTopic || "Kebiasaan finansial harian untuk bangun wealth dari nol",
+              pillar: chosenPillar || "Wealth Mindset",
               accountHandle: state.settings.accountHandle
             })
           });
@@ -542,13 +605,16 @@
       }
 
       if (!generated) {
-        const template = window.WEALTH_DATA.brainstormBank[bankCursor % window.WEALTH_DATA.brainstormBank.length];
-        bankCursor += 1;
-        generated = JSON.parse(JSON.stringify(template));
-        if (customTopic) {
-          generated.title = customTopic.length > 48 ? customTopic.slice(0, 48) + "…" : customTopic;
-          generated.pillar = customPillar || "Financial Habits";
-          generated.slides[0].headline = customTopic;
+        // Check if an unused curated bank item matches this topic closely; otherwise synthesize fresh!
+        const existingTitles = new Set(state.posts.map((p) => (p.title || "").toLowerCase()));
+        const curatedMatch = window.WEALTH_DATA.brainstormBank.find(
+          (b) => !existingTitles.has(b.title.toLowerCase()) &&
+                 chosenTopic && b.title.toLowerCase().includes(chosenTopic.toLowerCase().slice(0, 14))
+        );
+        if (curatedMatch) {
+          generated = JSON.parse(JSON.stringify(curatedMatch));
+        } else {
+          generated = window.WEALTH_DATA.synthesizePostFromTopic(chosenTopic, chosenPillar, chosenHook, chosenFormat);
         }
       }
 
@@ -767,9 +833,15 @@
       }
     });
 
-    $("btn-refresh-research").addEventListener("click", () => {
-      addComm("nadia", "TREND SCAN", "Scan ulang algoritma TikTok Indonesia selesai. Niche manajemen gaji & habit anti-boncos masih mendominasi FYP.");
-      showToast("Nadia memperbarui Trend Radar TikTok!");
+    $("btn-refresh-research").addEventListener("click", async () => {
+      showToast("Nadia sedang scanning tren finansial Indonesia live...");
+      const live = await fetchLiveTrends(true);
+      renderResearch();
+      const countMsg = live.length
+        ? `Berhasil menarik ${live.length} tren finansial LIVE terbaru Indonesia! Rekomendasi pilar prioritas berikutnya: ${getUnderrepresentedPillar()}.`
+        : `Radar tren diperbarui dengan topik segar yang belum pernah dibahas. Pilar prioritas: ${getUnderrepresentedPillar()}.`;
+      addComm("nadia", "LIVE SCAN", countMsg);
+      showToast(live.length ? `${live.length} tren LIVE baru ditemukan!` : "Trend Radar diperbarui!");
     });
 
     // Studio events
@@ -987,7 +1059,7 @@
     }
   }
 
-  // Explore 3 Fresh TikTok Ideas with Live Agent Collaboration
+  // Explore 3 Fresh TikTok Ideas with Live Trend Scanning & Anti-Repeat Memory
   async function runExploreIdeas() {
     if (cycleRunning) {
       showToast("Tim sedang sibuk di sesi lain, tunggu sebentar...");
@@ -996,40 +1068,55 @@
     cycleRunning = true;
     const panel = $("explore-panel");
     panel.style.display = "block";
-    panel.innerHTML = `<div class="explore-header"><span>🔍 Nadia & Raka sedang menjelajahi tren finansial TikTok Indonesia...</span></div>`;
+    panel.innerHTML = `<div class="explore-header"><span>🔍 Nadia sedang menarik tren finansial LIVE Indonesia & Raka menyiapkan 3 strategi baru...</span></div>`;
 
     try {
-      office.setPhase("EXPLORING TIKTOK TRENDS • NADIA & RAKA SYNC");
-      office.visitZone("raka", "analytics", -55, 18, "Berdiskusi eksplorasi ide di Trend Bay");
-      office.think("nadia", true, "Scanning komen & topik viral finansial...");
-      office.think("raka", true, "Meracik 3 sudut hook berbeda...");
+      office.setPhase("EXPLORING LIVE TIKTOK TRENDS • NADIA & RAKA SYNC");
+      office.visitZone("raka", "analytics", -55, 18, "Berdiskusi eksplorasi tren live di Trend Bay");
+      office.think("nadia", true, "Menarik data berita & tren finansial live ID...");
+      office.think("raka", true, "Memfilter topik yang belum pernah dibahas...");
       renderInspector();
-      await wait(1800);
 
-      office.say("nadia", "Rak, aku nemu 3 topik finansial yang lagi meledak di FYP minggu ini!", 4.5);
-      addComm("nadia", "EXPLORE", "Menemukan 3 peluang konten finansial dengan momentum pertumbuhan tertinggi di TikTok ID.");
-      await wait(2000);
+      const liveItems = await fetchLiveTrends(true);
+      await wait(1400);
+
+      const targetPillar = getUnderrepresentedPillar();
+      const freshPool = getAllFreshTrends().filter((t) => !seenExploreIds.has(t.id));
+      const pool = freshPool.length >= 3 ? freshPool : getAllFreshTrends();
+      if (freshPool.length < 3) seenExploreIds.clear();
+
+      // Guarantee variety: mix live trends + underrepresented pillar + high viral score
+      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+      shuffled.forEach((t) => seenExploreIds.add(t.id));
+
+      office.say("nadia", liveItems.length
+        ? `Ketemu ${liveItems.length} tren LIVE hari ini! Aku pilih 3 yang belum pernah kita bahas.`
+        : `Aku saring 3 ide baru—termasuk pilar ${targetPillar} biar feed kita makin variatif!`, 5);
+      addComm("nadia", "LIVE EXPLORE", `Menemukan 3 sudut konten baru (prioritas pilar: ${targetPillar}) yang belum pernah diproduksi sebelumnya.`);
+      await wait(1600);
 
       office.pulseBeam("nadia", "raka", "#38bdf8");
-      office.say("raka", "Mantap! Aku sudah buatkan hook masing-masing—pilih 1 yang paling cocok buat @bangunfinansial.id!", 5);
-      addComm("raka", "PITCH", "3 opsi ide konten siap dipilih di panel Explore. Klik salah satu untuk langsung diproduksi!");
+      office.say("raka", "Ketiga ide ini beda angle semua (ada Video 9:16 & Carousel). Pilih 1 buat langsung kita garap!", 5);
+      addComm("raka", "STRATEGY", "3 rekomendasi strategi baru siap dipilih di panel Explore—semua sudah disesuaikan agar tidak berulang.");
 
-      // Pick 3 shuffled trends
-      const shuffled = [...window.WEALTH_DATA.trendRadar].sort(() => Math.random() - 0.5).slice(0, 3);
       panel.innerHTML = `
         <div class="explore-header">
-          <span>💡 3 Ide Konten Hasil Eksplorasi Nadia & Raka (Pilih 1 untuk Diproduksi)</span>
-          <button class="btn btn-ghost btn-sm" id="btn-close-explore">✕ Tutup</button>
+          <span>💡 3 Ide Segar Hasil Eksplorasi (${liveItems.length ? "LIVE Radar ID + " : ""}Prioritas Pilar: ${targetPillar})</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" id="btn-reroll-explore">🔄 Cari 3 Ide Lain</button>
+            <button class="btn btn-ghost btn-sm" id="btn-close-explore">✕ Tutup</button>
+          </div>
         </div>
         <div class="explore-cards">
           ${shuffled.map((tr, idx) => `
             <div class="explore-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="pill green">${tr.growth}</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                <span class="pill green">${tr.isLive ? "🔴 LIVE " : ""}${tr.growth}</span>
                 <span class="pill gold">FYP ${tr.viralScore}</span>
               </div>
               <h4>${tr.topic}</h4>
               <p>"${tr.hookIdea}"</p>
+              <div style="font-size:10.5px;color:#38bdf8;font-weight:600;">${tr.pillar} • ${tr.bestFormat || "Video 9:16"}</div>
               <button class="btn btn-primary btn-sm btn-pick-idea" data-idx="${idx}">⚡ Produksi Ide Ini</button>
             </div>
           `).join("")}
@@ -1039,18 +1126,21 @@
       panel.querySelector("#btn-close-explore").addEventListener("click", () => {
         panel.style.display = "none";
       });
+      panel.querySelector("#btn-reroll-explore").addEventListener("click", () => {
+        runExploreIdeas();
+      });
 
       panel.querySelectorAll(".btn-pick-idea").forEach((btn) => {
         btn.addEventListener("click", () => {
           const picked = shuffled[Number(btn.dataset.idx)];
           panel.style.display = "none";
-          runAgentBrainstormCycle(picked.topic, picked.pillar);
+          runAgentBrainstormCycle(picked.topic, picked.pillar, picked.hookIdea, picked.bestFormat);
         });
       });
 
       setTimeout(() => {
         if (!cycleRunning) office.sendToDesk("raka", "Menunggu pilihan ide dari Founder");
-      }, 4000);
+      }, 3800);
     } finally {
       cycleRunning = false;
     }
