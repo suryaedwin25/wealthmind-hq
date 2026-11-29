@@ -184,15 +184,24 @@
 
   function renderKPIs() {
     const m = state.metrics;
-    $("kpi-views").textContent = (m.monthlyViews / 1000000).toFixed(2) + "M";
-    $("kpi-views-growth").textContent = m.viewsGrowth;
-    $("kpi-followers").textContent = (m.followers / 1000).toFixed(1) + "K";
-    $("kpi-followers-growth").textContent = m.followersGrowth;
-    $("kpi-saverate").textContent = m.avgSaveRate;
+    const views = Number(m.monthlyViews) || 0;
+    const followers = Number(m.followers) || 0;
+    $("kpi-views").textContent = views >= 1000000
+      ? (views / 1000000).toFixed(2) + "M"
+      : views >= 1000 ? (views / 1000).toFixed(1) + "K" : String(views);
+    $("kpi-views-growth").textContent = followers < 1000 ? "Fase 0→1K" : (m.viewsGrowth || "Growing");
+    $("kpi-followers").textContent = followers >= 1000 ? (followers / 1000).toFixed(1) + "K" : String(followers);
+    $("kpi-followers-growth").textContent = followers < 1000 ? `Target 1.000` : (m.followersGrowth || "+Active");
+    $("kpi-saverate").textContent = m.avgSaveRate || "0%";
     const queued = state.posts.filter((p) => p.status !== "published").length;
     $("kpi-queue").textContent = `${queued} Posts`;
     $("nav-queue-count").textContent = state.posts.length;
     $("sidebar-handle").textContent = state.settings.accountHandle || "@bangunfinansial.id";
+
+    if ($("real-followers")) $("real-followers").value = followers;
+    if ($("real-views")) $("real-views").value = views;
+    if ($("real-saves")) $("real-saves").value = Number(m.totalSaves) || 0;
+    if ($("real-comments")) $("real-comments").value = Number(m.totalComments) || 0;
   }
 
   async function fetchLiveTrends(forceRefresh = false) {
@@ -231,7 +240,90 @@
     return Object.entries(counts).sort((a, b) => a[1] - b[1])[0][0];
   }
 
+  function buildGrowthAuditReport() {
+    const followers = Number(state.metrics.followers) || 1;
+    const views = Number(state.metrics.monthlyViews) || 0;
+    const saves = Number(state.metrics.totalSaves) || 0;
+    const comments = Number(state.metrics.totalComments) || 0;
+    const saveRate = views > 0 ? ((saves / views) * 100).toFixed(1) : "0.0";
+    const publishedPosts = state.posts.filter((p) => p.status === "published");
+    const latestPost = publishedPosts[0] || state.posts[0];
+    const nextPillar = getUnderrepresentedPillar();
+
+    let stage = "FASE 0 → 100 FOLLOWERS (PENGGALIAN ALGORITMA)";
+    if (followers >= 1000) stage = "FASE 1K → 10K FOLLOWERS (SCALING & MONETISASI)";
+    else if (followers >= 100) stage = "FASE 100 → 1.000 FOLLOWERS (MOMENTUM SERIES)";
+
+    let diagnosis = "";
+    let nextMoveTitle = "";
+    let nextMoveHook = "";
+
+    if (views === 0) {
+      diagnosis = `Akun ${state.settings.accountHandle} baru di titik awal (${followers} follower). Algoritma TikTok belum tahu siapa audiens idealmu. Prioritas 7 hari pertama: publikasikan 7 konten berturut-turut dengan niche 100% konsisten (finansial) agar TikTok mengunci target FYP pekerja muda Indonesia.`;
+      nextMoveTitle = `Part 2: ${latestPost ? latestPost.title : "3 Kesalahan Gaji Pertama"}`;
+      nextMoveHook = "Banyak yang masih bingung praktik dari post kemarin—ini langkah persisnya biar langsung jalan hari ini.";
+    } else if (views < 350) {
+      diagnosis = `Views (${views}) masih tertahan di '200-view test batch' TikTok. Artinya 3 detik pertama belum cukup kuat menahan jari audiens. Solusi: percepat Video 9:16 ke 2.5 detik/scene, pakai tema kontras tinggi (Editorial Ivory atau Midnight Gold), dan pakai hook yang langsung menyebut masalah nyata (gaji/paylater/utang).`;
+      nextMoveTitle = `Versi Hook Lebih Tajam: ${latestPost ? latestPost.title : "Stop Kebocoran Gaji"}`;
+      nextMoveHook = "Jujur aja: kalau 3 kebiasaan ini masih kamu lakukan, naik gaji 2x lipat pun saldo tetap tipis.";
+    } else if (Number(saveRate) < 3.5) {
+      diagnosis = `Distribusi views (${views}) mulai jalan, tapi Save Rate (${saveRate}%) masih di bawah target 5%. Untuk meledakkan FYP, konten harus terasa seperti 'contekan wajib simpan': masukkan angka nyata, persentase, atau checklist di slide 3–4.`;
+      nextMoveTitle = `Checklist Wajib Simpan: ${nextPillar}`;
+      nextMoveHook = "Simpan tabel & angka ini sebelum gajian—cukup 5 menit untuk rapikan keuanganmu 1 bulan penuh.";
+    } else {
+      diagnosis = `Keren! Save Rate (${saveRate}%) & views (${views}) sudah positif. Sekarang saatnya ubah penonton jadi Followers: buat format SERIES (Part 1, Part 2, Part 3) agar penonton wajib klik Follow untuk menunggu lanjutannya, plus balas komentar pakai video!`;
+      nextMoveTitle = `Series Part 2 (${nextPillar}): Strategi Lanjutan`;
+      nextMoveHook = "Karena banyak yang save part 1, ini lanjutan step-by-step yang jarang dibahas soal bangun aset dari nol.";
+    }
+
+    const commentTip = comments < 3
+      ? "Komentar masih minim → selalu tutup caption dengan pertanyaan 2 pilihan yang gampang dijawab (contoh: 'Kamu tim pisah rekening atau masih jadi 1? Ketik 1 atau 2!')."
+      : `Komentar (${comments}) sudah mulai hidup → balas setiap komentar dalam 1 jam pertama & jadikan komentar terbaik sebagai ide Video Part 2!`;
+
+    return { stage, diagnosis, commentTip, nextMoveTitle, nextMoveHook, nextPillar, latestPost, saveRate };
+  }
+
+  function renderGrowthStrategy() {
+    const box = $("growth-strategy-output");
+    if (!box) return;
+    const r = buildGrowthAuditReport();
+
+    box.innerHTML = `
+      <div class="strategy-card" style="border-left-color:#38bdf8;">
+        <h4 style="color:#38bdf8;">🔵 Diagnosis Nadia (TikTok Growth) — ${r.stage}</h4>
+        <p>${r.diagnosis}</p>
+        <p style="color:#fde68a;"><strong>Trigger Komentar:</strong> ${r.commentTip}</p>
+      </div>
+      <div class="strategy-card" style="border-left-color:#10b981;">
+        <h4 style="color:#10b981;">🟢 Strategi Konten Berikutnya (Raka & Bima)</h4>
+        <p><strong>Post Terakhir di Pipeline:</strong> ${r.latestPost ? r.latestPost.title : "Belum ada"}</p>
+        <p><strong>Rekomendasi Lanjutan:</strong> "${r.nextMoveTitle}" (Pilar: <em>${r.nextPillar}</em>)</p>
+        <p><strong>A/B Test Visual (Bima):</strong> Uji <strong>Video 9:16 (2.5s/scene)</strong> vs <strong>Carousel</strong> dengan tema kontras <em>Editorial Ivory</em> agar beda dari kompetitor.</p>
+        <div style="margin-top:4px;">
+          <button class="btn btn-primary btn-sm" id="btn-create-followup-post">⚡ Buatkan Konten Lanjutan Ini Sekarang</button>
+        </div>
+      </div>
+      <div class="strategy-card" style="border-left-color:#a78bfa;grid-column:1 / -1;">
+        <h4 style="color:#a78bfa;">🟣 Playbook Harian 0 → 1.000 Followers (Sinta — Project Manager)</h4>
+        <ul>
+          <li><strong>Ritme 14 Hari Pertama:</strong> Upload 1 post/hari konsisten pukul <strong>19:30 WIB</strong> (campuran 4 Video 9:16 + 3 Carousel per minggu).</li>
+          <li><strong>Strategi "Numpang FYP" (15 Menit/Hari):</strong> Tinggalkan 10 komentar bernilai/relatable dari akun <strong>${state.settings.accountHandle}</strong> di video kreator finansial besar yang baru tayang &lt;2 jam—ini cara tercepat menarik 100 followers pertama!</li>
+          <li><strong>Konversi Profil:</strong> Pastikan foto profil sudah pakai logo baru (Opsi C/D), Bio singkat jelas (*"1 kebiasaan finansial/hari biar bebas cemas uang"*), dan Pin 3 post dengan Save Rate tertinggi.</li>
+        </ul>
+      </div>
+    `;
+
+    const btn = $("btn-create-followup-post");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        document.querySelector('.nav-item[data-view="office"]').click();
+        runAgentBrainstormCycle(r.nextMoveTitle, r.nextPillar, r.nextMoveHook, "TikTok Video 9:16 (16s Motion)");
+      });
+    }
+  }
+
   function renderResearch() {
+    renderGrowthStrategy();
     const list = $("trend-list");
     list.innerHTML = "";
     const allTrends = getAllFreshTrends().slice(0, 10);
@@ -842,6 +934,65 @@
         : `Radar tren diperbarui dengan topik segar yang belum pernah dibahas. Pilar prioritas: ${getUnderrepresentedPillar()}.`;
       addComm("nadia", "LIVE SCAN", countMsg);
       showToast(live.length ? `${live.length} tren LIVE baru ditemukan!` : "Trend Radar diperbarui!");
+    });
+
+    $("btn-save-real-stats").addEventListener("click", () => {
+      const f = Math.max(0, parseInt($("real-followers").value, 10) || 0);
+      const v = Math.max(0, parseInt($("real-views").value, 10) || 0);
+      const s = Math.max(0, parseInt($("real-saves").value, 10) || 0);
+      const c = Math.max(0, parseInt($("real-comments").value, 10) || 0);
+      state.metrics.followers = f;
+      state.metrics.monthlyViews = v;
+      state.metrics.totalSaves = s;
+      state.metrics.totalComments = c;
+      state.metrics.avgSaveRate = v > 0 ? ((s / v) * 100).toFixed(1) + "%" : "0%";
+      persistState();
+      renderKPIs();
+      renderGrowthStrategy();
+      addComm("nadia", "REAL DATA", `Data asli ${state.settings.accountHandle} diperbarui: ${f} followers, ${v} views, ${s} saves (${state.metrics.avgSaveRate}). Strategi growth otomatis disesuaikan!`);
+      showToast("Data asli TikTok disimpan & strategi growth diperbarui!");
+    });
+
+    $("btn-run-growth-audit").addEventListener("click", async () => {
+      const r = buildGrowthAuditReport();
+      document.querySelector('.nav-item[data-view="office"]').click();
+      if (cycleRunning) {
+        showToast("Tim sedang sibuk di sesi lain, tunggu sebentar...");
+        return;
+      }
+      cycleRunning = true;
+      try {
+        office.gatherForMeeting("WAR ROOM • AUDIT GROWTH 1 → 1.000 FOLLOWERS");
+        office.think("nadia", true, "Mengaudit data followers & performa post...");
+        addComm("sinta", "GROWTH AUDIT", `Rapat khusus growth ${state.settings.accountHandle} (${state.metrics.followers} followers, ${state.metrics.monthlyViews} views).`);
+        await wait(1600);
+
+        office.say("nadia", r.diagnosis.slice(0, 140), 5.5);
+        addComm("nadia", "DIAGNOSIS", r.diagnosis);
+        await wait(2800);
+
+        office.pulseBeam("nadia", "raka", "#38bdf8");
+        office.think("raka", true, "Menyusun konsep Series Part 2...");
+        await wait(1200);
+        const rakaAudit = `Berdasarkan post yang ada, langkah terbaik berikutnya adalah bikin "${r.nextMoveTitle}" + CTA wajib Save & Follow untuk Part selanjutnya!`;
+        office.say("raka", rakaAudit, 5.5);
+        addComm("raka", "NEXT POST", rakaAudit);
+        await wait(2700);
+
+        office.pulseBeam("raka", "bima", "#10b981");
+        const bimaAudit = "Untuk akun baru, aku sarankan pakai Video 9:16 tempo cepat 2.5s/scene + uji tema terang Editorial Ivory biar langsung standout!";
+        office.say("bima", bimaAudit, 5.5);
+        addComm("bima", "VISUAL TEST", bimaAudit);
+        await wait(2600);
+
+        office.returnAllToDesks("GROWTH PLAN READY • SIAP EKSEKUSI");
+        const sintaAudit = `Playbook 0→1.000 followers sudah diperbarui di tab Research & Growth. Plus: luangkan 15 menit/hari komen bernilai di 10 video finansial besar!`;
+        office.say("sinta", sintaAudit, 5.5);
+        addComm("sinta", "PLAYBOOK", sintaAudit);
+        showToast("Audit Growth 0→1K selesai! Cek hasil lengkap di tab Research & Growth.");
+      } finally {
+        cycleRunning = false;
+      }
     });
 
     // Studio events

@@ -658,6 +658,75 @@ body {
 }
 
 /* Research Lab */
+.real-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr)) auto;
+  gap: 10px;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.real-stat-input {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.real-stat-input label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.real-stat-input input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.growth-strategy-output {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.strategy-card {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--emerald);
+  border-radius: 11px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.strategy-card h4 {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.strategy-card p,
+.strategy-card li {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+.strategy-card ul {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .research-grid {
   display: grid;
   grid-template-columns: 1.35fr 1fr;

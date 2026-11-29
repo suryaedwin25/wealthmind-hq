@@ -612,13 +612,13 @@ window.WEALTH_DATA = {
         webhookUrl: ""
       },
       metrics: {
-        monthlyViews: 1482000,
-        viewsGrowth: "+184%",
-        followers: 42850,
-        followersGrowth: "+6.4K",
-        avgSaveRate: "8.9%",
-        scheduledCount: 3,
-        weeklyViewsSeries: [95, 140, 188, 245, 310, 420, 540]
+        monthlyViews: 0,
+        viewsGrowth: "Fase 0→1K",
+        followers: 1,
+        followersGrowth: "Target 1K",
+        avgSaveRate: "0%",
+        scheduledCount: 2,
+        weeklyViewsSeries: [0, 0, 0, 0, 0, 0, 0]
       },
       posts: [
         {

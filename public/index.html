@@ -165,6 +165,37 @@
 
       <!-- VIEW 2: RESEARCH & GROWTH LAB -->
       <section id="view-research" class="view-section">
+        <!-- 0-to-10K Growth Strategy Engine -->
+        <div class="panel growth-coach-panel" style="margin-bottom:16px;">
+          <div class="panel-header">
+            <div>
+              <h2>🚀 Strategi Growth Akun Baru (1 → 1.000 → 10.000 Followers)</h2>
+              <span class="panel-sub">Input angka nyata dari TikTok Studio Anda — ke-4 AI Agent akan mengaudit postingan yang ada & menyusun strategi spesifik</span>
+            </div>
+            <button class="btn btn-accent btn-sm" id="btn-run-growth-audit">🧠 Minta Tim Audit & Susun Strategi</button>
+          </div>
+          <div class="real-stats-bar">
+            <div class="real-stat-input">
+              <label>Followers Saat Ini</label>
+              <input type="number" id="real-followers" min="0" value="1" />
+            </div>
+            <div class="real-stat-input">
+              <label>Total Views (7 Hari)</label>
+              <input type="number" id="real-views" min="0" value="0" />
+            </div>
+            <div class="real-stat-input">
+              <label>Total Saves</label>
+              <input type="number" id="real-saves" min="0" value="0" />
+            </div>
+            <div class="real-stat-input">
+              <label>Total Komentar</label>
+              <input type="number" id="real-comments" min="0" value="0" />
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-save-real-stats" style="align-self:flex-end;">💾 Update Data Asli</button>
+          </div>
+          <div id="growth-strategy-output" class="growth-strategy-output"></div>
+        </div>
+
         <div class="research-grid">
           <div class="panel">
             <div class="panel-header">
