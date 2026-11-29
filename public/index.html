@@ -206,7 +206,8 @@
                 <span class="panel-sub">Desain otomatis oleh Bima (Product Designer)</span>
               </div>
               <div class="studio-export-btns">
-                <button class="btn btn-ghost btn-sm" id="btn-export-slide">⬇️ Download Slide PNG</button>
+                <button class="btn btn-ghost btn-sm" id="btn-export-slide">⬇️ Slide Ini (PNG)</button>
+                <button class="btn btn-ghost btn-sm" id="btn-export-all">📦 Semua Slide</button>
                 <button class="btn btn-primary btn-sm" id="btn-publish-studio">🚀 Publish ke TikTok</button>
               </div>
             </div>
@@ -326,14 +327,19 @@
                 <input type="password" id="set-gemini-key" placeholder="AIza... (kosongkan untuk mode engine lokal bawaan)" />
               </div>
               <div class="form-group">
-                <label>TikTok Content Posting API Access Token</label>
-                <input type="password" id="set-tiktok-token" placeholder="act.xxx... (kosongkan untuk mode simulasi + export PNG)" />
+                <label>Automation Webhook URL (Pipedream / Activepieces / Make.com / n8n)</label>
+                <input type="url" id="set-webhook-url" placeholder="https://eo...m.pipedream.net" />
+              </div>
+              <div class="form-group">
+                <label>TikTok Content Posting API Access Token (Opsional — jika pakai Developer API langsung)</label>
+                <input type="password" id="set-tiktok-token" placeholder="act.xxx... (kosongkan jika pakai Webhook / simulasi)" />
               </div>
               <p class="settings-note">
-                Semua pengaturan & jadwal disimpan aman secara lokal di <code>data/state.json</code>. Tanpa API key pun, keempat agent sudah langsung bisa melakukan riset, brainstorming, membuat slide 1080×1920 PNG, dan menjadwalkan konten.
+                Semua pengaturan & jadwal disimpan aman secara lokal di <code>data/state.json</code>. Tempel URL Webhook dari <strong>Pipedream / Activepieces / Make.com</strong> agar setiap klik Publish otomatis mengirim caption, hashtag, dan 5 slide PNG (1080×1920) ke akun <strong>@bangunfinansial.id</strong>.
               </p>
               <div class="editor-actions">
                 <button class="btn btn-primary" id="btn-save-settings">💾 Simpan Pengaturan</button>
+                <button class="btn btn-accent" id="btn-test-webhook">🧪 Test Webhook</button>
                 <button class="btn btn-ghost" id="btn-reset-demo">↺ Reset Demo Data</button>
               </div>
             </div>

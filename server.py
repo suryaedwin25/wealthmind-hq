@@ -147,16 +147,78 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
                 self._send_json({"mode": "local", "error": str(e)})
             return
 
+        if self.path == "/api/webhook/test":
+            try:
+                payload = self._read_json()
+                webhook_url = (payload.get("webhookUrl") or "").strip()
+                if not webhook_url.startswith(("http://", "https://")):
+                    self._send_json({"ok": False, "error": "URL Webhook harus diawali http:// atau https://"}, status=400)
+                    return
+                test_body = json.dumps({
+                    "event": "wealthmind.webhook.test",
+                    "accountHandle": payload.get("accountHandle", "@bangunfinansial.id"),
+                    "message": "Koneksi WealthMind HQ berhasil terhubung!",
+                    "timestamp": datetime.now().isoformat(),
+                }, ensure_ascii=False).encode("utf-8")
+                req = urllib.request.Request(
+                    webhook_url,
+                    data=test_body,
+                    headers={"Content-Type": "application/json", "User-Agent": "WealthMindHQ/1.0"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    self._send_json({"ok": True, "status": resp.status})
+            except urllib.error.HTTPError as e:
+                self._send_json({"ok": False, "error": f"HTTP {e.code}: {e.reason}"}, status=502)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, status=502)
+            return
+
         if self.path == "/api/tiktok/publish":
             try:
                 payload = self._read_json()
+                webhook_url = (payload.get("webhookUrl") or os.environ.get("TIKTOK_WEBHOOK_URL") or "").strip()
                 token = (payload.get("tiktokToken") or os.environ.get("TIKTOK_ACCESS_TOKEN") or "").strip()
                 post = payload.get("post", {})
+
+                if webhook_url.startswith(("http://", "https://")):
+                    hook_payload = json.dumps({
+                        "event": "wealthmind.tiktok.publish",
+                        "accountHandle": payload.get("accountHandle", "@bangunfinansial.id"),
+                        "postId": post.get("id"),
+                        "title": post.get("title", ""),
+                        "pillar": post.get("pillar", ""),
+                        "hook": post.get("hook", ""),
+                        "caption": post.get("caption", ""),
+                        "hashtags": post.get("hashtags", []),
+                        "fullCaption": f"{post.get('caption', '')}\n\n{' '.join(post.get('hashtags', []))}".strip(),
+                        "scheduledDate": post.get("scheduledDate", ""),
+                        "bestTime": post.get("bestTime", ""),
+                        "audioVibe": post.get("audioVibe", ""),
+                        "slides": payload.get("slideImages", post.get("slides", [])),
+                        "sentAt": datetime.now().isoformat(),
+                    }, ensure_ascii=False).encode("utf-8")
+                    req = urllib.request.Request(
+                        webhook_url,
+                        data=hook_payload,
+                        headers={"Content-Type": "application/json", "User-Agent": "WealthMindHQ/1.0"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=25) as resp:
+                        self._send_json({
+                            "ok": True,
+                            "mode": "webhook",
+                            "status": resp.status,
+                            "message": f"Berhasil dikirim ke Webhook (HTTP {resp.status}) untuk {payload.get('accountHandle', '@bangunfinansial.id')}!",
+                            "publishedAt": datetime.now().strftime("%Y-%m-%d %H:%M WIB"),
+                        })
+                    return
+
                 if not token:
                     self._send_json({
                         "ok": True,
                         "mode": "simulated",
-                        "message": "Mode Simulasi: Konten berhasil ditandai Published. Masukkan TikTok Content Posting API Token di Settings untuk auto-upload langsung ke draft/feed TikTok.",
+                        "message": "Mode Simulasi: Konten berhasil ditandai Published. Masukkan Webhook URL (Pipedream/Activepieces/Make) atau TikTok Token di Settings untuk auto-upload.",
                         "publishedAt": datetime.now().strftime("%Y-%m-%d %H:%M WIB"),
                         "postId": post.get("id"),
                     })

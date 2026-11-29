@@ -91,6 +91,29 @@ window.TikTokStudio = {
     link.click();
   },
 
+  exportAllSlidesPNG(post, accountHandle) {
+    (post.slides || []).forEach((_, idx) => {
+      setTimeout(() => this.exportSlidePNG(post, idx, accountHandle), idx * 320);
+    });
+  },
+
+  renderAllSlidesBase64(post, accountHandle) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1920;
+    return (post.slides || []).map((slide, idx) => {
+      this.renderSlideToCanvas(canvas, post, idx, accountHandle);
+      return {
+        index: idx + 1,
+        tag: slide.tag || "",
+        headline: slide.headline || "",
+        body: slide.body || "",
+        mimeType: "image/png",
+        dataUrl: canvas.toDataURL("image/png")
+      };
+    });
+  },
+
   _drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
     const words = (text || "").split(" ");
     let line = "";

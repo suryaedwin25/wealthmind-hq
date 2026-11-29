@@ -291,7 +291,8 @@ window.WEALTH_DATA = {
         autoPilot: false,
         autoPublishMode: "approval",
         geminiApiKey: "",
-        tiktokToken: ""
+        tiktokToken: "",
+        webhookUrl: ""
       },
       metrics: {
         monthlyViews: 1482000,

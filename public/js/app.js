@@ -394,20 +394,34 @@
     }
 
     try {
+      const webhookUrl = (state.settings.webhookUrl || "").trim();
+      const slideImages = webhookUrl
+        ? window.TikTokStudio.renderAllSlidesBase64(post, state.settings.accountHandle)
+        : [];
       const res = await fetch("/api/tiktok/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          accountHandle: state.settings.accountHandle || "@bangunfinansial.id",
           tiktokToken: state.settings.tiktokToken,
-          post
+          webhookUrl,
+          post,
+          slideImages
         })
       });
       const data = await res.json();
+      if (data.ok === false) {
+        showToast(`Gagal publish: ${data.error || "Periksa Webhook/Token Anda"}`);
+        return;
+      }
       post.status = "published";
-      post.estViews = "Live • Tracking FYP";
+      post.estViews = data.mode === "webhook" ? "Sent to Webhook • Live" : "Live • Tracking FYP";
       state.metrics.monthlyViews += 65000;
       state.metrics.followers += 420;
-      addComm("nadia", "PUBLISHED", `Post "${post.title}" berhasil dipublish ke ${state.settings.accountHandle}! Memantau retention 2 jam pertama.`);
+      const commMsg = data.mode === "webhook"
+        ? `Post "${post.title}" + ${slideImages.length} slide PNG berhasil dikirim ke Webhook otomasi untuk ${state.settings.accountHandle}!`
+        : `Post "${post.title}" berhasil dipublish ke ${state.settings.accountHandle}! Memantau retention 2 jam pertama.`;
+      addComm("nadia", "PUBLISHED", commMsg);
       persistState();
       renderKPIs();
       renderPipeline();
@@ -548,6 +562,7 @@
     $("set-niche").value = state.settings.niche || "";
     $("set-publish-mode").value = state.settings.autoPublishMode || "approval";
     $("set-gemini-key").value = state.settings.geminiApiKey || "";
+    $("set-webhook-url").value = state.settings.webhookUrl || "";
     $("set-tiktok-token").value = state.settings.tiktokToken || "";
     $("autopilot-checkbox").checked = !!state.settings.autoPilot;
 
@@ -556,10 +571,39 @@
       state.settings.niche = $("set-niche").value.trim();
       state.settings.autoPublishMode = $("set-publish-mode").value;
       state.settings.geminiApiKey = $("set-gemini-key").value.trim();
+      state.settings.webhookUrl = $("set-webhook-url").value.trim();
       state.settings.tiktokToken = $("set-tiktok-token").value.trim();
       persistState();
       renderKPIs();
       showToast("Pengaturan tersimpan di data/state.json");
+    });
+
+    $("btn-test-webhook").addEventListener("click", async () => {
+      const url = $("set-webhook-url").value.trim();
+      if (!url) {
+        showToast("Masukkan Webhook URL terlebih dahulu (misal dari Pipedream / Activepieces).");
+        return;
+      }
+      showToast("Mengirim payload test ke Webhook...");
+      try {
+        const res = await fetch("/api/webhook/test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            webhookUrl: url,
+            accountHandle: $("set-handle").value.trim() || "@bangunfinansial.id"
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          addComm("sinta", "WEBHOOK OK", `Koneksi Webhook berhasil (HTTP ${data.status}) untuk ${state.settings.accountHandle}!`);
+          showToast(`Webhook terhubung! (HTTP ${data.status})`);
+        } else {
+          showToast(`Webhook gagal: ${data.error}`);
+        }
+      } catch (err) {
+        showToast("Gagal mengetes Webhook (pastikan server lokal berjalan).");
+      }
     });
 
     $("btn-reset-demo").addEventListener("click", () => {
@@ -656,6 +700,13 @@
       if (!post) return;
       window.TikTokStudio.exportSlidePNG(post, currentSlideIdx, state.settings.accountHandle);
       showToast(`Slide ${currentSlideIdx + 1} (1080×1920 PNG) berhasil di-download!`);
+    });
+
+    $("btn-export-all").addEventListener("click", () => {
+      const post = getSelectedPost();
+      if (!post) return;
+      window.TikTokStudio.exportAllSlidesPNG(post, state.settings.accountHandle);
+      showToast(`Mendownload semua ${post.slides.length} slide PNG (1080×1920)...`);
     });
 
     $("btn-copy-caption").addEventListener("click", () => {
