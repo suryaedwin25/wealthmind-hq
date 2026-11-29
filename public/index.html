@@ -212,14 +212,32 @@
           <div class="panel studio-preview-panel">
             <div class="panel-header">
               <div>
-                <h2>TikTok 9:16 Carousel Preview</h2>
-                <span class="panel-sub">Desain otomatis oleh Bima (Product Designer)</span>
+                <h2>TikTok 9:16 Carousel & Video Studio</h2>
+                <span class="panel-sub">Desain & motion graphics oleh Bima — siap upload ke TikTok Studio Web</span>
               </div>
               <div class="studio-export-btns">
-                <button class="btn btn-ghost btn-sm" id="btn-export-slide">⬇️ Slide Ini (PNG)</button>
+                <button class="btn btn-ghost btn-sm" id="btn-export-slide">⬇️ Slide PNG</button>
                 <button class="btn btn-ghost btn-sm" id="btn-export-all">📦 Semua Slide</button>
-                <button class="btn btn-primary btn-sm" id="btn-publish-studio">🚀 Publish ke TikTok</button>
+                <button class="btn btn-accent btn-sm" id="btn-export-video">🎬 Export Video</button>
+                <button class="btn btn-primary btn-sm" id="btn-publish-studio">🚀 Publish</button>
               </div>
+            </div>
+
+            <div class="video-toolbar">
+              <button class="btn btn-primary btn-sm" id="btn-play-video">▶️ Preview Video (16s)</button>
+              <select id="video-speed-select" class="video-select" title="Durasi tiap scene">
+                <option value="2.5">⚡ Cepat (2.5s / scene)</option>
+                <option value="3.2" selected>🎯 Ideal TikTok (3.2s / scene)</option>
+                <option value="4.2">📖 Santai (4.2s / scene)</option>
+              </select>
+              <label class="video-audio-check">
+                <input type="checkbox" id="video-audio-toggle" checked />
+                <span>🎵 Ambient Audio</span>
+              </label>
+            </div>
+            <div id="video-render-bar" class="video-render-bar" style="display:none;">
+              <div id="video-render-fill" class="video-render-fill"></div>
+              <span id="video-render-label">Merender Video 9:16... 0%</span>
             </div>
 
             <div class="phone-stage">
@@ -254,6 +272,13 @@
               <h2>Editor Copy & Visual</h2>
             </div>
             <div class="editor-form">
+              <div class="form-group">
+                <label>Format Konten TikTok</label>
+                <select id="edit-post-format">
+                  <option value="TikTok Video 9:16 (16s Motion)">🎬 TikTok Video 9:16 (Motion Graphics)</option>
+                  <option value="TikTok Carousel (5 Slides)">🖼️ TikTok Carousel (5 Slides)</option>
+                </select>
+              </div>
               <div class="form-group">
                 <label>Tema Visual (Bima's Presets)</label>
                 <div id="theme-picker" class="theme-picker"></div>

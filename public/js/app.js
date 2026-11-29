@@ -261,12 +261,13 @@
     const list = $("studio-post-list");
     list.innerHTML = "";
     state.posts.forEach((p) => {
+      const isVid = (p.format || "").toLowerCase().includes("video");
       const item = document.createElement("div");
       item.className = "studio-post-item" + (p.id === selectedPostId ? " active" : "");
       item.innerHTML = `
-        <h4>${p.title}</h4>
+        <h4>${isVid ? "🎬" : "🖼️"} ${p.title}</h4>
         <div class="studio-post-meta">
-          <span>${p.pillar}</span>
+          <span>${isVid ? "Video 9:16" : "Carousel"} • ${p.pillar}</span>
           <span style="color:#34d399;font-weight:700;">Score ${p.viralScore}</span>
         </div>
       `;
@@ -312,6 +313,12 @@
 
     // Populate editor fields
     const slide = post.slides[currentSlideIdx];
+    const fmtEl = $("edit-post-format");
+    if (fmtEl) {
+      fmtEl.value = (post.format || "").toLowerCase().includes("video")
+        ? "TikTok Video 9:16 (16s Motion)"
+        : "TikTok Carousel (5 Slides)";
+    }
     $("edit-slide-tag").value = slide.tag || "";
     $("edit-slide-headline").value = slide.headline || "";
     $("edit-slide-body").value = slide.body || "";
@@ -784,6 +791,8 @@
       const post = getSelectedPost();
       if (!post) return;
       const slide = post.slides[currentSlideIdx];
+      const fmtEl = $("edit-post-format");
+      if (fmtEl) post.format = fmtEl.value;
       slide.tag = $("edit-slide-tag").value;
       slide.headline = $("edit-slide-headline").value;
       slide.body = $("edit-slide-body").value;
@@ -791,7 +800,72 @@
       post.hashtags = $("edit-post-hashtags").value.split(/\s+/).filter(Boolean);
       persistState();
       renderStudio();
-      showToast("Perubahan slide & caption berhasil disimpan!");
+      showToast("Perubahan slide, format, & caption berhasil disimpan!");
+    });
+
+    $("btn-play-video").addEventListener("click", () => {
+      const post = getSelectedPost();
+      if (!post) return;
+      const btn = $("btn-play-video");
+      if (window.TikTokStudio._previewPlaying) {
+        window.TikTokStudio.stopVideoPreview();
+        btn.textContent = "▶️ Preview Video (16s)";
+        renderStudio();
+        return;
+      }
+      const sec = parseFloat($("video-speed-select").value) || 3.2;
+      btn.textContent = "⏹️ Stop Preview";
+      window.TikTokStudio.playVideoPreview(
+        $("studio-preview-canvas"),
+        post,
+        state.settings.accountHandle,
+        sec,
+        (idx) => {
+          currentSlideIdx = idx;
+          $("slide-counter").textContent = `Scene ${idx + 1} / ${post.slides.length}`;
+        },
+        () => {
+          btn.textContent = "▶️ Preview Video (16s)";
+        }
+      );
+    });
+
+    $("btn-export-video").addEventListener("click", async () => {
+      const post = getSelectedPost();
+      if (!post) return;
+      window.TikTokStudio.stopVideoPreview();
+      $("btn-play-video").textContent = "▶️ Preview Video (16s)";
+
+      const sec = parseFloat($("video-speed-select").value) || 3.2;
+      const includeAudio = $("video-audio-toggle").checked;
+      const bar = $("video-render-bar");
+      const fill = $("video-render-fill");
+      const label = $("video-render-label");
+      const expBtn = $("btn-export-video");
+
+      bar.style.display = "flex";
+      fill.style.width = "0%";
+      label.textContent = "Bima sedang merender Video 9:16... 0%";
+      expBtn.disabled = true;
+      showToast(`Merender video "${post.title}" (${Math.round(post.slides.length * sec)} detik)...`);
+
+      const result = await window.TikTokStudio.exportVideoFile(post, state.settings.accountHandle, {
+        secPerSlide: sec,
+        includeAudio,
+        onProgress: (pct) => {
+          fill.style.width = `${pct}%`;
+          label.textContent = `Bima sedang merender Video 9:16... ${pct}%`;
+        }
+      });
+
+      expBtn.disabled = false;
+      setTimeout(() => { bar.style.display = "none"; }, 2200);
+      if (result.ok) {
+        addComm("bima", "VIDEO READY", `Video 9:16 "${post.title}" (.${result.ext}, ${result.sizeKB} KB) selesai dirender dan siap upload ke TikTok Studio!`);
+        showToast(`Video .${result.ext} (${result.sizeKB} KB) berhasil di-download!`);
+      } else {
+        showToast(result.error || "Gagal merender video.");
+      }
     });
 
     $("btn-export-slide").addEventListener("click", () => {
