@@ -124,6 +124,7 @@
                 <span class="panel-sub">Klik avatar agent untuk inspeksi atau kirim brief langsung ke War Room</span>
               </div>
               <div class="office-controls">
+                <button class="btn btn-accent btn-sm" id="btn-explore-ideas">🔍 Explore 3 Ide TikTok</button>
                 <button class="btn btn-ghost btn-sm" id="btn-gather-meeting">🤝 Gather War Room</button>
                 <button class="btn btn-ghost btn-sm" id="btn-return-desks">💻 Back to Desks</button>
               </div>
@@ -131,9 +132,18 @@
             <div class="canvas-wrapper">
               <canvas id="office-canvas"></canvas>
             </div>
+            <div id="explore-panel" class="explore-panel" style="display:none;"></div>
             <div class="brief-bar">
-              <input type="text" id="custom-brief-input" placeholder="Beri instruksi topik ke tim AI (contoh: Cara bebas utang pinjol & mulai dana darurat)..." />
-              <button id="btn-send-brief" class="btn btn-accent">Kirim Brief ke Tim</button>
+              <select id="chat-target-select" class="chat-target-select" title="Pilih target diskusi">
+                <option value="team">💬 Diskusi Tim</option>
+                <option value="raka">🟢 Tanya Raka (Copy)</option>
+                <option value="nadia">🔵 Tanya Nadia (TikTok)</option>
+                <option value="bima">🟡 Tanya Bima (Desain)</option>
+                <option value="sinta">🟣 Tanya Sinta (PM)</option>
+              </select>
+              <input type="text" id="custom-brief-input" placeholder="Ngobrol / tanya ide konten ke tim (misal: Bahas paylater dong, atau konten apa yang gampang FYP?)" />
+              <button id="btn-chat-team" class="btn btn-ghost">💬 Diskusi</button>
+              <button id="btn-send-brief" class="btn btn-accent">⚡ Eksekusi Post</button>
             </div>
           </div>
 

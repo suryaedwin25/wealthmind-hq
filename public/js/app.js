@@ -7,6 +7,8 @@
   let selectedPostId = null;
   let currentSlideIdx = 0;
   let cycleRunning = false;
+  let ambientBusy = false;
+  let banterCursor = 0;
   let autoPilotInterval = null;
   let bankCursor = 0;
 
@@ -160,7 +162,10 @@
     const feed = $("comms-feed");
     feed.innerHTML = "";
     state.commsLog.forEach((item) => {
-      const ag = window.WEALTH_DATA.agents[item.agent] || window.WEALTH_DATA.agents.sinta;
+      const isUser = item.agent === "user";
+      const ag = isUser
+        ? { name: "Anda (Founder)", color: "#f5c451" }
+        : (window.WEALTH_DATA.agents[item.agent] || window.WEALTH_DATA.agents.sinta);
       const el = document.createElement("div");
       el.className = "comm-item";
       el.style.borderLeftColor = ag.color;
@@ -540,30 +545,37 @@
         }
       }
 
-      // Phase 2: Nadia shares research
+      // Phase 2: Nadia shares research (with thinking pause)
       office.setPhase("PHASE 2/4 • NADIA TREND & ALGORITHM ANALYSIS");
+      office.think("nadia", true, "Menganalisa komentar & pola FYP TikTok ID...");
+      renderInspector();
+      await wait(1400);
       office.pulseBeam("nadia", "raka", "#38bdf8");
       const nadiaMsg = generated.dialogue?.[0]?.text || `Tren "${generated.title}" naik pesat di TikTok ID. Potensi views ${generated.estViews}.`;
-      office.say("nadia", nadiaMsg, 4.8);
+      office.say("nadia", nadiaMsg, 5.2);
       addComm("nadia", "RESEARCH", nadiaMsg);
-      await wait(2700);
+      await wait(3000);
 
-      // Phase 3: Raka drafts copy at Strategy Desk
+      // Phase 3: Raka thinks & refines hook at Strategy Desk
       office.setPhase("PHASE 3/4 • RAKA COPYWRITING & BIMA DESIGNING");
+      office.think("raka", true, "Menguji 2 sudut hook paling tajam...");
+      await wait(1300);
       office.sendToDesk("raka", `Menulis 5 slide: ${generated.title}`);
       office.pulseBeam("raka", "bima", "#10b981");
       const rakaMsg = generated.dialogue?.[1]?.text || `Hook & 5 slide finansial selesai ditulis: "${generated.hook}"`;
-      office.say("raka", rakaMsg, 4.8);
+      office.say("raka", rakaMsg, 5.2);
       addComm("raka", "COPYWRITING", rakaMsg);
-      await wait(2500);
+      await wait(2900);
 
-      // Phase 4: Bima designs carousel
+      // Phase 4: Bima thinks & designs carousel
+      office.think("bima", true, "Menentukan kontras tipografi & tema visual...");
+      await wait(1200);
       office.sendToDesk("bima", `Mendesain Carousel 9:16 (${generated.theme})`);
       office.pulseBeam("bima", "sinta", "#f59e0b");
       const bimaMsg = generated.dialogue?.[2]?.text || `Carousel 9:16 selesai didesain dengan visual stop-scroll!`;
-      office.say("bima", bimaMsg, 4.8);
+      office.say("bima", bimaMsg, 5.2);
       addComm("bima", "DESIGN", bimaMsg);
-      await wait(2400);
+      await wait(2700);
 
       // Phase 5: Sinta schedules
       office.returnAllToDesks("PHASE 4/4 • SINTA SCHEDULING PRIME-TIME WIB");
@@ -713,11 +725,25 @@
         return;
       }
       $("custom-brief-input").value = "";
+      addComm("user", "BRIEF", `Tolong eksekusi jadi post TikTok: "${topic}"`);
       runAgentBrainstormCycle(topic, "Custom Brief");
     });
 
+    $("btn-chat-team").addEventListener("click", () => {
+      const msg = $("custom-brief-input").value.trim();
+      const target = $("chat-target-select").value;
+      if (!msg) {
+        showToast("Ketik pertanyaan atau ide diskusi untuk tim AI.");
+        return;
+      }
+      $("custom-brief-input").value = "";
+      handleTeamDiscussion(msg, target);
+    });
+
+    $("btn-explore-ideas").addEventListener("click", () => runExploreIdeas());
+
     $("custom-brief-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") $("btn-send-brief").click();
+      if (e.key === "Enter") $("btn-chat-team").click();
     });
 
     $("autopilot-checkbox").addEventListener("change", (e) => {
@@ -806,6 +832,196 @@
     renderPipeline();
   }
 
+  // Interactive Human-Like Team Discussion
+  async function handleTeamDiscussion(message, target) {
+    if (cycleRunning) {
+      showToast("Tim sedang rapat produksi, tunggu sebentar ya...");
+      return;
+    }
+    cycleRunning = true;
+    const lower = message.toLowerCase();
+    addComm("user", target === "team" ? "DISKUSI TIM" : `TANYA ${target.toUpperCase()}`, message);
+
+    try {
+      let replies = [];
+      if (lower.includes("paylater") || lower.includes("utang") || lower.includes("pinjol") || lower.includes("cicilan")) {
+        replies = [
+          { agent: "nadia", tag: "INSIGHT", text: "Topik utang & paylater lagi panas banget di TikTok ID (+460%)! Orang suka banget konten yang 'nampar halus' tanpa menggurui." },
+          { agent: "raka", tag: "IDE HOOK", text: "Aku saranin hook: 'Paylater bukan bikin kamu mampu beli—tapi mencuri gajimu bulan depan.' Slide 4-nya langsung kasih langkah keluarnya." },
+          { agent: "bima", tag: "VISUAL", text: "Pakai tema Midnight Gold + highlight angka merah-hijau biar langsung bikin orang berhenti scroll di detik pertama." }
+        ];
+      } else if (lower.includes("viral") || lower.includes("fyp") || lower.includes("view") || lower.includes("akun baru")) {
+        replies = [
+          { agent: "nadia", tag: "ALGORITMA", text: "Buat akun baru kayak @bangunfinansial.id, kunci FYP itu 2: Save Rate tinggi & baca sampai slide terakhir. Carousel 5 slide paling efektif!" },
+          { agent: "sinta", tag: "STRATEGI", text: "Kita jaga ritme 1 post tiap hari jam 19:30 WIB selama 14 hari pertama biar algoritma cepat mengenali audiens finansial kita." },
+          { agent: "raka", tag: "COPY", text: "Dan jangan lupa CTA di slide 5 selalu ajak 'Simpan biar nggak lupa pas gajian'—itu paling ampuh naikin distribusi!" }
+        ];
+      } else if (lower.includes("desain") || lower.includes("warna") || lower.includes("visual") || lower.includes("logo")) {
+        replies = [
+          { agent: "bima", tag: "DESIGN", text: "Untuk @bangunfinansial.id, kombinasi Midnight Obsidian + Champagne Gold + Emerald bikin brand kita kelihatan mahal & terpercaya!" },
+          { agent: "nadia", tag: "DATA UI", text: "Bener Bim, di feed TikTok yang ramai warna norak, desain editorial gelap + tipografi bold justru bikin CTR klik profil naik drastis." }
+        ];
+      } else if (lower.includes("gaji") || lower.includes("nabung") || lower.includes("dana darurat") || lower.includes("investasi")) {
+        replies = [
+          { agent: "raka", tag: "ANGLE", text: "Topik ini paling disukai kalau ada angka nyatanya! Misal simulasi gaji 5 juta atau menabung Rp20 ribu/hari jadi berapa dalam 5 tahun." },
+          { agent: "nadia", tag: "TIMING", text: "Pas banget di-post tanggal 25–5 pas orang lagi gajian. Save rate biasanya melonjak 3x lipat!" },
+          { agent: "sinta", tag: "ACTION", text: "Kalau setuju, klik tombol '⚡ Eksekusi Post' di bawah biar langsung kami bikinkan 5 slide lengkapnya!" }
+        ];
+      } else {
+        replies = [
+          { agent: "sinta", tag: "KOORDINASI", text: `Menarik banget nih arahannya: "${message}". Coba Nadia & Raka lihat dari sisi FYP dan angle copy-nya ya!` },
+          { agent: "nadia", tag: "EXPLORE", text: `Kalau kita angkat "${message}" dengan format Carousel 5 slide + hook kontras, audiens usia 20–35 tahun pasti relate banget.` },
+          { agent: "raka", tag: "KONSEP", text: "Sip! Aku sudah kebayang 2 opsi hook yang tajam. Tinggal klik '⚡ Eksekusi Post' kalau mau langsung kami produksi ke TikTok Studio!" }
+        ];
+      }
+
+      if (target !== "team") {
+        const filtered = replies.filter((r) => r.agent === target);
+        if (filtered.length) {
+          replies = filtered;
+        } else {
+          const ag = window.WEALTH_DATA.agents[target];
+          replies = [{
+            agent: target,
+            tag: ag.badge,
+            text: `Siap Boss! Dari sisi ${ag.role}, soal "${message}" aku sarankan kita fokus ke hal yang langsung bisa dipraktikkan audiens hari ini agar save rate tinggi.`
+          }];
+        }
+      }
+
+      if (target === "team") {
+        office.gatherForMeeting("WAR ROOM • DISKUSI BERSAMA FOUNDER");
+        await wait(1200);
+      }
+
+      for (let i = 0; i < replies.length; i++) {
+        const r = replies[i];
+        office.think(r.agent, true, "Memikirkan jawaban terbaik...");
+        renderInspector();
+        await wait(1200);
+        if (i > 0) office.pulseBeam(replies[i - 1].agent, r.agent, window.WEALTH_DATA.agents[r.agent].color);
+        office.say(r.agent, r.text, 5.5);
+        addComm(r.agent, r.tag, r.text);
+        await wait(2400);
+      }
+
+      if (target === "team") {
+        office.returnAllToDesks("OPERATIONAL • READY FOR EXECUTION");
+      }
+    } finally {
+      cycleRunning = false;
+    }
+  }
+
+  // Explore 3 Fresh TikTok Ideas with Live Agent Collaboration
+  async function runExploreIdeas() {
+    if (cycleRunning) {
+      showToast("Tim sedang sibuk di sesi lain, tunggu sebentar...");
+      return;
+    }
+    cycleRunning = true;
+    const panel = $("explore-panel");
+    panel.style.display = "block";
+    panel.innerHTML = `<div class="explore-header"><span>🔍 Nadia & Raka sedang menjelajahi tren finansial TikTok Indonesia...</span></div>`;
+
+    try {
+      office.setPhase("EXPLORING TIKTOK TRENDS • NADIA & RAKA SYNC");
+      office.visitZone("raka", "analytics", -55, 18, "Berdiskusi eksplorasi ide di Trend Bay");
+      office.think("nadia", true, "Scanning komen & topik viral finansial...");
+      office.think("raka", true, "Meracik 3 sudut hook berbeda...");
+      renderInspector();
+      await wait(1800);
+
+      office.say("nadia", "Rak, aku nemu 3 topik finansial yang lagi meledak di FYP minggu ini!", 4.5);
+      addComm("nadia", "EXPLORE", "Menemukan 3 peluang konten finansial dengan momentum pertumbuhan tertinggi di TikTok ID.");
+      await wait(2000);
+
+      office.pulseBeam("nadia", "raka", "#38bdf8");
+      office.say("raka", "Mantap! Aku sudah buatkan hook masing-masing—pilih 1 yang paling cocok buat @bangunfinansial.id!", 5);
+      addComm("raka", "PITCH", "3 opsi ide konten siap dipilih di panel Explore. Klik salah satu untuk langsung diproduksi!");
+
+      // Pick 3 shuffled trends
+      const shuffled = [...window.WEALTH_DATA.trendRadar].sort(() => Math.random() - 0.5).slice(0, 3);
+      panel.innerHTML = `
+        <div class="explore-header">
+          <span>💡 3 Ide Konten Hasil Eksplorasi Nadia & Raka (Pilih 1 untuk Diproduksi)</span>
+          <button class="btn btn-ghost btn-sm" id="btn-close-explore">✕ Tutup</button>
+        </div>
+        <div class="explore-cards">
+          ${shuffled.map((tr, idx) => `
+            <div class="explore-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="pill green">${tr.growth}</span>
+                <span class="pill gold">FYP ${tr.viralScore}</span>
+              </div>
+              <h4>${tr.topic}</h4>
+              <p>"${tr.hookIdea}"</p>
+              <button class="btn btn-primary btn-sm btn-pick-idea" data-idx="${idx}">⚡ Produksi Ide Ini</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      panel.querySelector("#btn-close-explore").addEventListener("click", () => {
+        panel.style.display = "none";
+      });
+
+      panel.querySelectorAll(".btn-pick-idea").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = shuffled[Number(btn.dataset.idx)];
+          panel.style.display = "none";
+          runAgentBrainstormCycle(picked.topic, picked.pillar);
+        });
+      });
+
+      setTimeout(() => {
+        if (!cycleRunning) office.sendToDesk("raka", "Menunggu pilihan ide dari Founder");
+      }, 4000);
+    } finally {
+      cycleRunning = false;
+    }
+  }
+
+  // Autonomous Organic Office Banter (Agents visit desks & coffee lounge naturally)
+  function startAmbientOfficeLife() {
+    setInterval(async () => {
+      if (cycleRunning || ambientBusy || !office) return;
+      if (document.hidden) return;
+      ambientBusy = true;
+      try {
+        const script = window.WEALTH_DATA.ambientBanter[banterCursor % window.WEALTH_DATA.ambientBanter.length];
+        banterCursor += 1;
+
+        office.visitZone(script.walker, script.zone, -48, 14, `Ngobrol ide dengan ${window.WEALTH_DATA.agents[script.host].name}`);
+        if (script.zone === "lounge") {
+          office.visitZone(script.host, "lounge", 42, 14, "Coffee break & tukar pikiran ☕");
+        }
+        await wait(2400);
+
+        for (let i = 0; i < script.lines.length; i++) {
+          if (cycleRunning) break;
+          const line = script.lines[i];
+          office.think(line.agent, true);
+          await wait(900);
+          if (cycleRunning) break;
+          office.say(line.agent, line.text, 4.6);
+          if (i === 0) {
+            office.pulseBeam(script.walker, script.host, window.WEALTH_DATA.agents[line.agent].color);
+          }
+          addComm(line.agent, "OFFICE CHAT", line.text);
+          await wait(3400);
+        }
+
+        if (!cycleRunning) {
+          office.sendToDesk(script.walker);
+          if (script.zone === "lounge") office.sendToDesk(script.host);
+        }
+      } finally {
+        ambientBusy = false;
+      }
+    }, 17000);
+  }
+
   async function init() {
     await loadPersistedState();
     office = new window.VirtualOfficeEngine($("office-canvas"), (agentId) => {
@@ -818,10 +1034,14 @@
     setupEvents();
     renderAll();
 
-    // Ambient living office micro-chatter
+    // Living office welcome & autonomous banter
     setTimeout(() => {
-      office.say("nadia", "Tren #aturkeuangan naik +410% hari ini!", 5);
-    }, 1800);
+      office.say("nadia", "Tren Paylater & Atur Gaji lagi naik +460% di TikTok ID hari ini!", 5);
+    }, 1600);
+    setTimeout(() => {
+      office.say("raka", "Siap! Klik 'Explore 3 Ide' atau ajak kami diskusi di bawah ya.", 5);
+    }, 4500);
+    startAmbientOfficeLife();
   }
 
   init();

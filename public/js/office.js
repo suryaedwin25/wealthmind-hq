@@ -38,9 +38,11 @@ class VirtualOfficeEngine {
         y: seat.y,
         targetX: seat.x,
         targetY: seat.y,
-        speed: 2.6,
+        speed: 2.5,
         bubble: "",
         bubbleTimer: 0,
+        thinking: false,
+        energy: 88 + Math.floor(Math.random() * 11),
         activity: ag.status,
         walking: false
       };
@@ -118,8 +120,23 @@ class VirtualOfficeEngine {
   say(agentId, text, durationSec = 5.5) {
     const ag = this.entities[agentId];
     if (!ag) return;
+    ag.thinking = false;
     ag.bubble = text;
     ag.bubbleTimer = durationSec * 60;
+  }
+
+  think(agentId, isThinking, activityText) {
+    const ag = this.entities[agentId];
+    if (!ag) return;
+    ag.thinking = !!isThinking;
+    if (activityText) ag.activity = activityText;
+  }
+
+  visitZone(agentId, zoneKey, offsetX = 0, offsetY = 0, activityText) {
+    const z = this.zones[zoneKey];
+    if (!z) return;
+    const base = z.seat || z.center;
+    this.moveAgentTo(agentId, base.x + offsetX, base.y + offsetY, activityText);
   }
 
   pulseBeam(fromId, toId, color) {
@@ -486,11 +503,34 @@ class VirtualOfficeEngine {
       ctx.restore();
     });
 
-    // Draw speech bubbles on top layer
+    // Draw thinking indicators & speech bubbles on top layer
     Object.values(this.entities).forEach((ag) => {
-      if (!ag.bubble) return;
-      this.drawSpeechBubble(ctx, ag.x, ag.y - 34, ag.bubble, ag.color);
+      if (ag.thinking && !ag.bubble) {
+        this.drawThinkingBadge(ctx, ag.x, ag.y - 34, ag.color);
+      }
+      if (ag.bubble) {
+        this.drawSpeechBubble(ctx, ag.x, ag.y - 34, ag.bubble, ag.color);
+      }
     });
+  }
+
+  drawThinkingBadge(ctx, x, y, color) {
+    ctx.save();
+    const dots = ".".repeat((Math.floor(this.time * 2.5) % 3) + 1);
+    const label = `💭 Berpikir${dots}`;
+    ctx.font = "700 10px Inter, system-ui, sans-serif";
+    const w = ctx.measureText(label).width + 18;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.2;
+    this.drawRoundRect(ctx, x - w / 2, y - 22, w, 22, 11);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fde68a";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, x, y - 11);
+    ctx.restore();
   }
 
   drawSpeechBubble(ctx, x, y, text, color) {

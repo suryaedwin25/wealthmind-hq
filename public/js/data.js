@@ -162,6 +162,79 @@ window.WEALTH_DATA = {
       hookIdea: "Kalau akhir bulan saldo selalu tipis padahal tidak beli barang mahal, cek 5 lubang ini.",
       bestFormat: "Carousel Listicle • High Comment Trigger",
       estViews: "220K - 520K"
+    },
+    {
+      id: "tr-6",
+      topic: "Jebakan Paylater: Mencuri Gaji Bulan Depan",
+      pillar: "Money Management",
+      growth: "+460%",
+      viralScore: 97,
+      competition: "Rendah",
+      hookIdea: "Paylater bukan bikin kamu mampu beli—tapi diam-diam mencuri gajimu bulan depan.",
+      bestFormat: "Carousel Wake-Up Call • High Share Rate",
+      estViews: "350K - 900K"
+    },
+    {
+      id: "tr-7",
+      topic: "Gaji Naik Tapi Tabungan Tetap Nol (Lifestyle Inflation)",
+      pillar: "Wealth Mindset",
+      growth: "+295%",
+      viralScore: 93,
+      competition: "Sedang",
+      hookIdea: "Dulu gaji 4 juta habis. Sekarang gaji 10 juta tetap habis. Masalahnya bukan di angkanya.",
+      bestFormat: "Carousel Storytelling • Relatable",
+      estViews: "240K - 580K"
+    }
+  ],
+
+  ambientBanter: [
+    {
+      zone: "analytics",
+      walker: "raka",
+      host: "nadia",
+      lines: [
+        { agent: "raka", text: "Nad, aku lihat komen di niche finansial lagi banyak yang curhat gaji numpang lewat ya?" },
+        { agent: "nadia", text: "Iya Rak! Video yang bahas 'bocoran kecil harian' save rate-nya lagi tembus 9% minggu ini." },
+        { agent: "raka", text: "Sip, aku catat angle itu buat hook besok—harus yang langsung nampar tapi tetap solutif." }
+      ]
+    },
+    {
+      zone: "design",
+      walker: "sinta",
+      host: "bima",
+      lines: [
+        { agent: "sinta", text: "Bim, slide 1 carousel kemarin keren banget—3-second hold rate kita naik jadi 68%!" },
+        { agent: "bima", text: "Nice! Ternyata kontras font bold putih-emas di background gelap paling cepat bikin orang stop scroll." },
+        { agent: "sinta", text: "Pertahankan gaya editorial itu ya, itu jadi ciri khas @bangunfinansial.id." }
+      ]
+    },
+    {
+      zone: "lounge",
+      walker: "bima",
+      host: "raka",
+      lines: [
+        { agent: "bima", text: "Ngopi dulu bentar Rak ☕ Otak lagi nyari layout baru buat topik compounding." },
+        { agent: "raka", text: "Gas Bim! Gimana kalau slide 3 kita kasih visual perbandingan 20rb/hari vs 10 tahun?" },
+        { agent: "bima", text: "Ide cakep! Angka besar + garis naik warna emerald pasti banyak yang nge-save." }
+      ]
+    },
+    {
+      zone: "strategy",
+      walker: "nadia",
+      host: "raka",
+      lines: [
+        { agent: "nadia", text: "Rak, akun baru kayak @bangunfinansial.id paling cepat naik kalau konsisten 1 carousel tajam tiap 19:30 WIB." },
+        { agent: "raka", text: "Setuju. Aku fokuskan 70% konten yang bikin orang klik Save, 30% quote mindset buat Share." }
+      ]
+    },
+    {
+      zone: "pm",
+      walker: "nadia",
+      host: "sinta",
+      lines: [
+        { agent: "nadia", text: "Sin, tren topik Paylater & Lifestyle Inflation lagi meroket +460% di TikTok ID." },
+        { agent: "sinta", text: "Bagus! Begitu user klik Explore atau Brainstorm, kita langsung angkat topik itu ke War Room." }
+      ]
     }
   ],
 
@@ -272,6 +345,60 @@ window.WEALTH_DATA = {
         { agent: "raka", text: "Aku buat step target Rp1 juta pertama supaya audiens tidak merasa angka 6x pengeluaran terlalu berat." },
         { agent: "bima", text: "Aku uji tema Editorial Ivory agar tampil standout dan beda dari carousel dark mode kompetitor." },
         { agent: "sinta", text: "Masuk slot 18:30 WIB. Setelah tayang, Nadia akan pantau retention 2 jam pertama." }
+      ]
+    },
+    {
+      title: "Jebakan Paylater: Mencuri Gaji Masa Depan",
+      pillar: "Money Management",
+      hook: "Paylater bukan bikin kamu mampu beli—tapi diam-diam mencuri gajimu bulan depan.",
+      format: "TikTok Carousel (5 Slides)",
+      viralScore: 97,
+      estViews: "350K - 900K",
+      bestTime: "19:30 WIB",
+      theme: "midnight-gold",
+      audioVibe: "Dark Moody Piano • 86 BPM",
+      researchNote: "Topik paylater & cicilan kecil adalah pain point nomor 1 pekerja muda di FYP TikTok Indonesia.",
+      caption: "Cicilan 150 ribu terlihat ringan—sampai ada 6 cicilan berjalan bersamaan. Stop gadai ketenangan bulan depan demi dopamin hari ini. Setuju?",
+      hashtags: ["#paylater", "#bebasutang", "#aturkeuangan", "#bangunfinansial", "#literasikeuangan"],
+      slides: [
+        { tag: "WAKE-UP CALL", headline: "Paylater tidak membuatmu mampu. Ia cuma mencuri gajimu bulan depan.", body: "Setiap klik 'cicil 3 bulan' artinya kamu sedang bekerja hari ini untuk membayar masa lalu." },
+        { tag: "JEBAKAN NYATA", headline: "Cicilan kecil yang menumpuk jauh lebih berbahaya.", body: "Rp150rb x 6 transaksi = Rp900rb hilang bahkan sebelum kamu sempat menabung." },
+        { tag: "ATURAN SEHAT", headline: "Kalau tidak sanggup beli cash 2x, berarti belum waktunya.", body: "Gunakan aturan ini agar cashflow bulananmu tetap bernapas lega." },
+        { tag: "CARA KELUAR", headline: "Bekukan fitur paylater & lunasi dari yang terkecil.", body: "Begitu 1 cicilan lunas, langsung alihkan uangnya ke dana darurat." },
+        { tag: "SIMPAN INI", headline: "Hidup tanpa cicilan konsumtif adalah kemewahan yang sesungguhnya.", body: "Follow @bangunfinansial.id untuk kebiasaan finansial yang bikin hidup lebih bebas." }
+      ],
+      dialogue: [
+        { agent: "nadia", text: "Guys, aku baru riset komen FYP pagi ini: keluhan soal paylater & cicilan kecil naik +460%! Ini peluang viral gede buat @bangunfinansial.id." },
+        { agent: "raka", text: "Hmm, kalau cuma bilang 'jangan pakai paylater' terlalu klise. Gimana kalau hook-nya kita balik: 'Paylater tidak membuatmu mampu, ia mencuri gajimu bulan depan'?" },
+        { agent: "bima", text: "Tajam banget itu Rak! Aku pakai Midnight Gold + highlight angka Rp150rb x 6 biar langsung terasa nyesek tapi elegan." },
+        { agent: "sinta", text: "Love it! Tapi pastikan slide 4 ada langkah keluar yang konkret ya. Aku kunci slot 19:30 WIB—target tembus 350K+ views!" }
+      ]
+    },
+    {
+      title: "Gaji Naik Tapi Tabungan Tetap Nol",
+      pillar: "Wealth Mindset",
+      hook: "Dulu gaji 4 juta habis. Sekarang gaji 10 juta tetap habis. Masalahnya bukan di angkanya.",
+      format: "TikTok Carousel (5 Slides)",
+      viralScore: 95,
+      estViews: "240K - 580K",
+      bestTime: "20:00 WIB",
+      theme: "obsidian-minimal",
+      audioVibe: "Minimalist Reflective Beats • 90 BPM",
+      researchNote: "Storytelling lifestyle inflation memicu banyak komentar 'relate banget' yang mendongkrak algoritma FYP.",
+      caption: "Naik gaji tanpa naik ilmu atur uang cuma bikin cicilan ikut naik kelas. Pernah ngerasain gaji naik tapi akhir bulan tetap tipis?",
+      hashtags: ["#lifestyleinflation", "#wealthmindset", "#gajinaik", "#bangunfinansial", "#edukasikeuangan"],
+      slides: [
+        { tag: "RELATE?", headline: "Gaji 4 juta habis. Gaji 10 juta tetap habis.", body: "Selamat datang di jebakan bernama Lifestyle Inflation—musuh diam-diam orang yang baru naik income." },
+        { tag: "AKAR MASALAH", headline: "Setiap income naik, standar 'wajib' ikut naik.", body: "Kopi naik kelas, gadget upgrade, langganan nambah—tanpa sadar tabungan tetap jalan di tempat." },
+        { tag: "RUMUS 50% BONUS", headline: "Saat gaji naik, simpan minimal 50% kenaikannya.", body: "Nikmati 50% untuk upgrade hidup, dan biarkan 50% sisanya bekerja membangun asetmu." },
+        { tag: "MINDSET WEALTH", headline: "Kaya bukan soal seberapa besar gajimu.", body: "Tapi seberapa besar selisih yang berhasil kamu ubah jadi aset produktif." },
+        { tag: "REFLEKSI", headline: "Upgrade kebiasaan uangmu sebelum upgrade gaya hidupmu.", body: "Save & follow @bangunfinansial.id buat pengingat finansial setiap hari." }
+      ],
+      dialogue: [
+        { agent: "nadia", text: "Aku lihat konten perbandingan gaji 4jt vs 10jt selalu banjir komentar 'kok bisa sama persis kayak aku'. Engagement rate-nya gila!" },
+        { agent: "raka", text: "Pas banget! Aku bikin alur storytelling yang bikin orang merasa dipahami, lalu aku kasih Rumus 50% kenaikan gaji di slide 3." },
+        { agent: "bima", text: "Aku kasih tema Obsidian Minimal biar berasa majalah finansial modern—clean, mahal, dan enak di-repost ke story." },
+        { agent: "sinta", text: "Sip, kualitas kontennya solid banget. Aku jadwalkan jam 20:00 WIB pas jam evaluasi malam!" }
       ]
     }
   ],
