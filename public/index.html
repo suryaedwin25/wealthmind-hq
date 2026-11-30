@@ -67,6 +67,9 @@
           <p id="page-subtitle">4 AI Agent bekerja kolaboratif meriset, mendesain, & menjadwalkan konten finansial TikTok Anda.</p>
         </div>
         <div class="topbar-actions">
+          <button id="btn-ai-status" class="btn btn-ghost btn-sm" title="Klik untuk menghubungkan Real AI Brain gratis (Gemini / Groq)">
+            ⚙️ Mode Lokal (Pasang Free AI Key)
+          </button>
           <label class="autopilot-toggle" title="Agent akan otomatis rapat & membuat ide baru secara berkala">
             <input type="checkbox" id="autopilot-checkbox" />
             <span class="toggle-slider"></span>
@@ -385,12 +388,19 @@
 
           <div class="panel">
             <div class="panel-header">
-              <h2>Integrasi Live API (Opsional)</h2>
+              <h2>🧠 Real AI Brain & Integrasi Publikasi</h2>
             </div>
             <div class="editor-form">
               <div class="form-group">
-                <label>Gemini API Key (untuk ide & copywriting AI real-time)</label>
-                <input type="password" id="set-gemini-key" placeholder="AIza... (kosongkan untuk mode engine lokal bawaan)" />
+                <label>Pilih Otak AI (100% Gratis — agar agent benar-benar berpikir & tidak pernah mengulang ide)</label>
+                <select id="set-ai-provider">
+                  <option value="gemini">Google Gemini 2.5 Flash (Gratis di aistudio.google.com/apikey)</option>
+                  <option value="groq">Groq Llama 3.3 70B (Gratis & Super Cepat di console.groq.com)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>API Key AI Brain (Gemini / Groq) — <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#34d399;">Ambil Gratis di sini ↗</a></label>
+                <input type="password" id="set-gemini-key" placeholder="AIza... atau gsk_... (kosongkan untuk mode offline lokal)" />
               </div>
               <div class="form-group">
                 <label>Automation Webhook URL (Pipedream / Activepieces / Make.com / n8n)</label>

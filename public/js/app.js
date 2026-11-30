@@ -202,6 +202,15 @@
     if ($("real-views")) $("real-views").value = views;
     if ($("real-saves")) $("real-saves").value = Number(m.totalSaves) || 0;
     if ($("real-comments")) $("real-comments").value = Number(m.totalComments) || 0;
+
+    const aiBtn = $("btn-ai-status");
+    if (aiBtn) {
+      const hasKey = !!(state.settings.geminiApiKey && state.settings.geminiApiKey.trim());
+      const prov = (state.settings.aiProvider || "gemini").toUpperCase();
+      aiBtn.textContent = hasKey ? `🧠 AI Brain: LIVE (${prov})` : "⚙️ Mode Lokal (Pasang Free AI Key)";
+      aiBtn.style.borderColor = hasKey ? "rgba(16,185,129,0.6)" : "rgba(245,196,81,0.45)";
+      aiBtn.style.color = hasKey ? "#34d399" : "#f5c451";
+    }
   }
 
   async function fetchLiveTrends(forceRefresh = false) {
@@ -677,30 +686,33 @@
         }
       }
 
-      // Try Gemini API if configured, otherwise dynamically synthesize tailored content (never repeating!)
+      // Try Real LLM API (Gemini / Groq) if configured — passing existingTitles so it NEVER repeats!
       let generated = null;
+      const existingTitles = state.posts.map((p) => p.title);
       if (state.settings.geminiApiKey) {
         try {
           const resp = await fetch("/api/ai/brainstorm", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
+              aiProvider: state.settings.aiProvider || "gemini",
               geminiApiKey: state.settings.geminiApiKey,
               topic: chosenTopic || "Kebiasaan finansial harian untuk bangun wealth dari nol",
               pillar: chosenPillar || "Wealth Mindset",
-              accountHandle: state.settings.accountHandle
+              accountHandle: state.settings.accountHandle,
+              existingTitles,
+              followers: Number(state.metrics.followers) || 1
             })
           });
           const data = await resp.json();
-          if (data.mode === "gemini" && data.post) generated = data.post;
+          if ((data.mode === "llm" || data.mode === "gemini") && data.post) generated = data.post;
         } catch {}
       }
 
       if (!generated) {
-        // Check if an unused curated bank item matches this topic closely; otherwise synthesize fresh!
-        const existingTitles = new Set(state.posts.map((p) => (p.title || "").toLowerCase()));
+        const existingSet = new Set(existingTitles.map((t) => (t || "").toLowerCase()));
         const curatedMatch = window.WEALTH_DATA.brainstormBank.find(
-          (b) => !existingTitles.has(b.title.toLowerCase()) &&
+          (b) => !existingSet.has(b.title.toLowerCase()) &&
                  chosenTopic && b.title.toLowerCase().includes(chosenTopic.toLowerCase().slice(0, 14))
         );
         if (curatedMatch) {
@@ -787,21 +799,30 @@
     $("set-handle").value = state.settings.accountHandle || "@bangunfinansial.id";
     $("set-niche").value = state.settings.niche || "";
     $("set-publish-mode").value = state.settings.autoPublishMode || "approval";
+    $("set-ai-provider").value = state.settings.aiProvider || "gemini";
     $("set-gemini-key").value = state.settings.geminiApiKey || "";
     $("set-webhook-url").value = state.settings.webhookUrl || "";
     $("set-tiktok-token").value = state.settings.tiktokToken || "";
     $("autopilot-checkbox").checked = !!state.settings.autoPilot;
 
+    $("btn-ai-status").addEventListener("click", () => {
+      document.querySelector('.nav-item[data-view="settings"]').click();
+      $("set-gemini-key").focus();
+    });
+
     $("btn-save-settings").addEventListener("click", () => {
       state.settings.accountHandle = $("set-handle").value.trim() || "@bangunfinansial.id";
       state.settings.niche = $("set-niche").value.trim();
       state.settings.autoPublishMode = $("set-publish-mode").value;
+      state.settings.aiProvider = $("set-ai-provider").value;
       state.settings.geminiApiKey = $("set-gemini-key").value.trim();
       state.settings.webhookUrl = $("set-webhook-url").value.trim();
       state.settings.tiktokToken = $("set-tiktok-token").value.trim();
       persistState();
       renderKPIs();
-      showToast("Pengaturan tersimpan di data/state.json");
+      showToast(state.settings.geminiApiKey
+        ? `Real AI Brain (${state.settings.aiProvider.toUpperCase()}) AKTIF! Tim AI sekarang berpikir 100% dinamis.`
+        : "Pengaturan tersimpan di data/state.json");
     });
 
     $("btn-test-webhook").addEventListener("click", async () => {
@@ -1141,7 +1162,30 @@
 
     try {
       let replies = [];
-      if (lower.includes("paylater") || lower.includes("utang") || lower.includes("pinjol") || lower.includes("cicilan")) {
+      // Try real LLM multi-agent chat first if API key is configured!
+      if (state.settings.geminiApiKey) {
+        try {
+          const resp = await fetch("/api/ai/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              aiProvider: state.settings.aiProvider || "gemini",
+              geminiApiKey: state.settings.geminiApiKey,
+              accountHandle: state.settings.accountHandle || "@bangunfinansial.id",
+              message,
+              target,
+              existingTitles: state.posts.map((p) => p.title),
+              followers: Number(state.metrics.followers) || 1
+            })
+          });
+          const data = await resp.json();
+          if (data.mode === "llm" && Array.isArray(data.replies) && data.replies.length) {
+            replies = data.replies;
+          }
+        } catch {}
+      }
+
+      if (!replies.length && (lower.includes("paylater") || lower.includes("utang") || lower.includes("pinjol") || lower.includes("cicilan"))) {
         replies = [
           { agent: "nadia", tag: "INSIGHT", text: "Topik utang & paylater lagi panas banget di TikTok ID (+460%)! Orang suka banget konten yang 'nampar halus' tanpa menggurui." },
           { agent: "raka", tag: "IDE HOOK", text: "Aku saranin hook: 'Paylater bukan bikin kamu mampu beli—tapi mencuri gajimu bulan depan.' Slide 4-nya langsung kasih langkah keluarnya." },
@@ -1229,26 +1273,66 @@
       renderInspector();
 
       const liveItems = await fetchLiveTrends(true);
-      await wait(1400);
+      await wait(1200);
 
       const targetPillar = getUnderrepresentedPillar();
-      const freshPool = getAllFreshTrends().filter((t) => !seenExploreIds.has(t.id));
-      const pool = freshPool.length >= 3 ? freshPool : getAllFreshTrends();
-      if (freshPool.length < 3) seenExploreIds.clear();
+      let shuffled = [];
+      let nadiaLine = "";
+      let rakaLine = "";
 
-      // Guarantee variety: mix live trends + underrepresented pillar + high viral score
-      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
-      shuffled.forEach((t) => seenExploreIds.add(t.id));
+      // If Real AI Brain (Gemini/Groq) is configured, let Nadia & Raka truly think & invent 3 brand-new ideas!
+      if (state.settings.geminiApiKey) {
+        try {
+          const resp = await fetch("/api/ai/explore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              aiProvider: state.settings.aiProvider || "gemini",
+              geminiApiKey: state.settings.geminiApiKey,
+              accountHandle: state.settings.accountHandle || "@bangunfinansial.id",
+              existingTitles: state.posts.map((p) => p.title),
+              followers: Number(state.metrics.followers) || 1,
+              liveHeadlines: liveItems.map((t) => t.topic)
+            })
+          });
+          const aiRes = await resp.json();
+          if (aiRes.mode === "llm" && aiRes.data && Array.isArray(aiRes.data.ideas) && aiRes.data.ideas.length) {
+            shuffled = aiRes.data.ideas.slice(0, 3).map((x) => ({ ...x, isLive: true }));
+            nadiaLine = aiRes.data.nadiaThought || "Aku sudah meramu 3 ide baru dari tren live hari ini!";
+            rakaLine = aiRes.data.rakaThought || "Ketiga ide ini beda pilar & beda hook semua—siap dieksekusi!";
+          }
+        } catch {}
+      }
 
-      office.say("nadia", liveItems.length
-        ? `Ketemu ${liveItems.length} tren LIVE hari ini! Aku pilih 3 yang belum pernah kita bahas.`
-        : `Aku saring 3 ide baru—termasuk pilar ${targetPillar} biar feed kita makin variatif!`, 5);
-      addComm("nadia", "LIVE EXPLORE", `Menemukan 3 sudut konten baru (prioritas pilar: ${targetPillar}) yang belum pernah diproduksi sebelumnya.`);
-      await wait(1600);
+      if (!shuffled.length) {
+        const freshPool = getAllFreshTrends().filter((t) => !seenExploreIds.has(t.id));
+        const pool = freshPool.length >= 3 ? freshPool : getAllFreshTrends();
+        if (freshPool.length < 3) seenExploreIds.clear();
+        // Guarantee 3 different pillars when possible
+        const byPillar = [];
+        const usedP = new Set();
+        const randomized = [...pool].sort(() => Math.random() - 0.5);
+        for (const item of randomized) {
+          if (!usedP.has(item.pillar) && byPillar.length < 3) {
+            byPillar.push(item);
+            usedP.add(item.pillar);
+          }
+        }
+        shuffled = byPillar.length === 3 ? byPillar : randomized.slice(0, 3);
+        shuffled.forEach((t) => seenExploreIds.add(t.id));
+        nadiaLine = liveItems.length
+          ? `Ketemu ${liveItems.length} tren LIVE hari ini! Aku pilih 3 dari pilar berbeda yang belum pernah kita bahas.`
+          : `Aku saring 3 ide beda pilar (termasuk ${targetPillar}) biar feed kita makin variatif!`;
+        rakaLine = "Ketiga ide ini beda angle & beda struktur naskah. Pilih 1 buat langsung kita garap!";
+      }
+
+      office.say("nadia", nadiaLine, 5);
+      addComm("nadia", "LIVE EXPLORE", nadiaLine);
+      await wait(1500);
 
       office.pulseBeam("nadia", "raka", "#38bdf8");
-      office.say("raka", "Ketiga ide ini beda angle semua (ada Video 9:16 & Carousel). Pilih 1 buat langsung kita garap!", 5);
-      addComm("raka", "STRATEGY", "3 rekomendasi strategi baru siap dipilih di panel Explore—semua sudah disesuaikan agar tidak berulang.");
+      office.say("raka", rakaLine, 5);
+      addComm("raka", "STRATEGY", rakaLine);
 
       panel.innerHTML = `
         <div class="explore-header">

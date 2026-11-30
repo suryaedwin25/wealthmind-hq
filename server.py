@@ -34,62 +34,155 @@ def save_state(payload):
     )
 
 
-def call_gemini_brainstorm(api_key, topic, pillar, account_handle):
+def call_llm_json(provider, api_key, prompt):
+    provider = (provider or "gemini").lower().strip()
+    if provider == "groq":
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        body = json.dumps({
+            "model": "llama-3.3-70b-versatile",
+            "response_format": {"type": "json_object"},
+            "temperature": 0.9,
+            "messages": [
+                {"role": "system", "content": "Kamu adalah tim 4 AI Agent konten TikTok finansial Indonesia yang kritis, kreatif, humanis, dan selalu membalas HANYA dalam JSON valid."},
+                {"role": "user", "content": prompt}
+            ]
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": "WealthMindHQ/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            text = data["choices"][0]["message"]["content"]
+            return json.loads(text)
+
+    # Default: Google Gemini (Free tier via Google AI Studio)
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    prompt = f"""
-Kamu adalah tim 4 AI Agent konten TikTok finansial & wealth building Indonesia untuk akun {account_handle}:
-1. Raka (Finance Strategist & Lead Copywriter)
-2. Nadia (Social Media Specialist - TikTok Growth)
-3. Bima (Product Designer - Carousel Visual)
-4. Sinta (Project Manager & Scheduler)
-
-Buat 1 ide konten TikTok Carousel (Photo Mode 5 slide) bertema: "{topic}" (Pilar: {pillar}).
-Gaya bahasa: tajam, relatable untuk anak muda & pekerja Indonesia, mudah disimpan (saveable) & dibagikan (shareable), fokus membangun kebiasaan finansial yang sehat dan wealth mindset.
-
-Balas HANYA dalam format JSON valid tanpa markdown fence dengan struktur:
-{{
-  "title": "Judul singkat post",
-  "pillar": "{pillar}",
-  "hook": "Kalimat hook stop-scroll 1 kalimat",
-  "format": "TikTok Carousel (5 Slides)",
-  "viralScore": 92,
-  "estViews": "180K - 420K",
-  "bestTime": "19:30 WIB",
-  "theme": "midnight-gold",
-  "slides": [
-    {{"tag": "HOOK", "headline": "Judul slide 1 max 9 kata", "body": "Subteks pendek max 18 kata"}},
-    {{"tag": "REALITA", "headline": "...", "body": "..."}},
-    {{"tag": "INSIGHT", "headline": "...", "body": "..."}},
-    {{"tag": "AKSI", "headline": "...", "body": "..."}},
-    {{"tag": "SIMPAN INI", "headline": "...", "body": "..."}}
-  ],
-  "caption": "Caption TikTok engaging 2-3 kalimat + CTA save/follow",
-  "hashtags": ["#keuangan", "#financialfreedom", "#bangunwealth", "#literasikeuangan", "#tiktokedukasi"],
-  "audioVibe": "Minimalist Dark Lo-Fi / Cinematic Piano 92 BPM",
-  "researchNote": "Alasan singkat kenapa topik ini berpotensi FYP tinggi",
-  "dialogue": [
-    {{"agent": "nadia", "text": "Insight riset tren TikTok singkat"}},
-    {{"agent": "raka", "text": "Angle copywriting & hook yang dipilih"}},
-    {{"agent": "bima", "text": "Arahan desain visual & tipografi"}},
-    {{"agent": "sinta", "text": "Keputusan jadwal tayang & target KPI"}}
-  ]
-}}
-"""
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"}
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.95}
     }).encode("utf-8")
-
     req = urllib.request.Request(
         url,
         data=body,
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=25) as resp:
+    with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.loads(resp.read().decode("utf-8"))
         text = data["candidates"][0]["content"]["parts"][0]["text"]
         return json.loads(text)
+
+
+def call_gemini_brainstorm(api_key, topic, pillar, account_handle, existing_titles=None, followers=1, provider="gemini"):
+    avoid_list = ", ".join(existing_titles or []) or "Belum ada"
+    prompt = f"""
+Kamu adalah tim 4 AI Agent konten TikTok finansial & wealth building Indonesia untuk akun {account_handle} (saat ini baru punya {followers} followers, target tembus 1.000→10.000 followers organik):
+1. Raka (Finance Strategist & Lead Copywriter)
+2. Nadia (Social Media Specialist - TikTok Growth)
+3. Bima (Product Designer - Motion Video 9:16 & Carousel)
+4. Sinta (Project Manager & Scheduler)
+
+ATURAN WAJIB:
+- DILARANG mengulang atau memiripkan judul/ide yang sudah pernah dibuat: [{avoid_list}]
+- Buat 1 konsep konten TikTok 100% ORISINAL, tajam, spesifik (pakai angka rupiah nyata/skenario konkret pekerja Indonesia), dan tidak klise.
+- Topik/arahan: "{topic}" (Pilar: {pillar}).
+- Dialog antar 4 agent harus terdengar seperti manusia sungguhan di kantor (saling menanggapi, memberi kritik konstruktif, dan meramu strategi growth).
+
+Balas HANYA dalam format JSON valid tanpa markdown fence:
+{{
+  "title": "Judul singkat & punchy max 8 kata",
+  "pillar": "{pillar}",
+  "hook": "Kalimat hook stop-scroll 3 detik pertama yang kontras/tajam",
+  "format": "TikTok Video 9:16 (16s Motion) atau TikTok Carousel (5 Slides)",
+  "viralScore": 94,
+  "estViews": "200K - 550K",
+  "bestTime": "19:30 WIB",
+  "theme": "midnight-gold atau emerald-wealth atau obsidian-minimal atau editorial-ivory",
+  "slides": [
+    {{"tag": "HOOK", "headline": "Headline slide 1 max 9 kata", "body": "Subteks konkret max 18 kata"}},
+    {{"tag": "DATA / FAKTA", "headline": "...", "body": "..."}},
+    {{"tag": "STRATEGI", "headline": "...", "body": "..."}},
+    {{"tag": "SIMULASI NYATA", "headline": "...", "body": "..."}},
+    {{"tag": "AKSI & CTA", "headline": "...", "body": "..."}}
+  ],
+  "caption": "Caption TikTok engaging 2-3 kalimat + pertanyaan pemicu komentar",
+  "hashtags": ["#bangunfinansial", "#keuangan", "#wealthmindset", "#aturuang", "#tiktokedukasi"],
+  "audioVibe": "Rekomendasi vibe musik TikTok",
+  "researchNote": "Alasan strategis kenapa konten ini cocok untuk grow akun dari {followers} followers",
+  "dialogue": [
+    {{"agent": "nadia", "text": "Analisis spesifik tren & algoritma TikTok"}},
+    {{"agent": "raka", "text": "Alasan pemilihan angle & kritik terhadap hook klise"}},
+    {{"agent": "bima", "text": "Arahan visual, warna, & ritme motion 9:16"}},
+    {{"agent": "sinta", "text": "Keputusan jadwal & target KPI untuk growth akun"}}
+  ]
+}}
+"""
+    return call_llm_json(provider, api_key, prompt)
+
+
+def call_llm_explore(api_key, provider, account_handle, existing_titles, followers, live_headlines):
+    avoid_list = "; ".join(existing_titles or []) or "Belum ada"
+    news_list = "; ".join(live_headlines[:6] or []) or "Tidak ada headline live"
+    prompt = f"""
+Kamu adalah Nadia (TikTok Growth Specialist) dan Raka (Finance Strategist) untuk akun TikTok Indonesia {account_handle} yang saat ini memiliki {followers} followers.
+Berita/tren finansial Indonesia LIVE hari ini: [{news_list}].
+Judul konten yang SUDAH ADA (DILARANG KERAS diulang atau dibuat mirip): [{avoid_list}].
+
+Tugasmu: Berpikir kreatif dan rekomendasikan 3 ide konten TikTok finansial yang SANGAT BERBEDA satu sama lain (beda pilar, beda sudut pandang, beda format Video 9:16 vs Carousel) yang punya peluang viral tertinggi di TikTok Indonesia minggu ini untuk menaikkan followers dari {followers} ke 1.000+.
+
+Balas HANYA dalam JSON valid:
+{{
+  "nadiaThought": "1 kalimat analisis humanis Nadia tentang peluang FYP hari ini",
+  "rakaThought": "1 kalimat komentar Raka tentang variasi angle yang dipilih",
+  "ideas": [
+    {{
+      "id": "ai-1",
+      "topic": "Judul ide spesifik 1",
+      "pillar": "Investasi Pemula | Money Management | Financial Habits | Wealth Mindset | Build Wealth",
+      "growth": "+380%",
+      "viralScore": 95,
+      "hookIdea": "Hook 3 detik pertama yang benar-benar tajam & unik",
+      "bestFormat": "TikTok Video 9:16 (16s Motion)",
+      "whyItWorks": "Alasan singkat kenapa bisa bawa followers baru"
+    }}
+  ]
+}}
+"""
+    return call_llm_json(provider, api_key, prompt)
+
+
+def call_llm_chat(api_key, provider, account_handle, message, target, existing_titles, followers):
+    avoid_list = "; ".join(existing_titles or []) or "Belum ada"
+    prompt = f"""
+Kamu menggerakkan tim 4 AI Agent kantor untuk akun TikTok finansial {account_handle} (saat ini {followers} followers).
+Daftar post yang sudah ada di pipeline: [{avoid_list}].
+Founder (user) baru saja berbicara ke "{target}":
+"{message}"
+
+Peran masing-masing agent:
+- nadia: TikTok Growth Specialist (algoritma FYP, retention, jam tayang, tren)
+- raka: Finance Strategist & Copywriter (hook, angle psikologi uang, struktur skrip)
+- bima: Product Designer (visual 9:16, warna, tipografi stop-scroll, motion video)
+- sinta: Project Manager (strategi growth 0->10K, jadwal, eksekusi konkret)
+
+Jawab secara NATURAL, HUMANIS, CERDAS, dan SALING MENANGGAPI (tidak kaku, tidak template, langsung menjawab maksud Founder dengan ide segar).
+Jika target bukan "team", utamakan agent tersebut menjawab (1-2 balasan). Jika "team", buat 3 balasan saling sahut antar agent paling relevan.
+
+Balas HANYA JSON valid:
+{{
+  "replies": [
+    {{"agent": "nadia|raka|bima|sinta", "tag": "LABEL_SINGKAT", "text": "Jawaban natural max 2 kalimat tajam"}}
+  ]
+}}
+"""
+    return call_llm_json(provider, api_key, prompt)
 
 
 def fetch_live_tiktok_finance_trends():
@@ -200,17 +293,64 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/ai/brainstorm":
             try:
                 payload = self._read_json()
-                api_key = (payload.get("geminiApiKey") or os.environ.get("GEMINI_API_KEY") or "").strip()
+                provider = payload.get("aiProvider", "gemini")
+                api_key = (payload.get("geminiApiKey") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or "").strip()
                 if not api_key:
-                    self._send_json({"mode": "local", "reason": "No Gemini API key configured"})
+                    self._send_json({"mode": "local", "reason": "No LLM API key configured"})
                     return
                 result = call_gemini_brainstorm(
                     api_key=api_key,
                     topic=payload.get("topic", "Kebiasaan finansial membangun wealth dari nol"),
                     pillar=payload.get("pillar", "Wealth Mindset"),
                     account_handle=payload.get("accountHandle", "@bangunfinansial.id"),
+                    existing_titles=payload.get("existingTitles", []),
+                    followers=payload.get("followers", 1),
+                    provider=provider,
                 )
-                self._send_json({"mode": "gemini", "post": result})
+                self._send_json({"mode": "llm", "provider": provider, "post": result})
+            except Exception as e:
+                self._send_json({"mode": "local", "error": str(e)})
+            return
+
+        if self.path == "/api/ai/explore":
+            try:
+                payload = self._read_json()
+                provider = payload.get("aiProvider", "gemini")
+                api_key = (payload.get("geminiApiKey") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or "").strip()
+                if not api_key:
+                    self._send_json({"mode": "local", "reason": "No LLM API key configured"})
+                    return
+                result = call_llm_explore(
+                    api_key=api_key,
+                    provider=provider,
+                    account_handle=payload.get("accountHandle", "@bangunfinansial.id"),
+                    existing_titles=payload.get("existingTitles", []),
+                    followers=payload.get("followers", 1),
+                    live_headlines=payload.get("liveHeadlines", []),
+                )
+                self._send_json({"mode": "llm", "provider": provider, "data": result})
+            except Exception as e:
+                self._send_json({"mode": "local", "error": str(e)})
+            return
+
+        if self.path == "/api/ai/chat":
+            try:
+                payload = self._read_json()
+                provider = payload.get("aiProvider", "gemini")
+                api_key = (payload.get("geminiApiKey") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or "").strip()
+                if not api_key:
+                    self._send_json({"mode": "local", "reason": "No LLM API key configured"})
+                    return
+                result = call_llm_chat(
+                    api_key=api_key,
+                    provider=provider,
+                    account_handle=payload.get("accountHandle", "@bangunfinansial.id"),
+                    message=payload.get("message", ""),
+                    target=payload.get("target", "team"),
+                    existing_titles=payload.get("existingTitles", []),
+                    followers=payload.get("followers", 1),
+                )
+                self._send_json({"mode": "llm", "provider": provider, "replies": result.get("replies", [])})
             except Exception as e:
                 self._send_json({"mode": "local", "error": str(e)})
             return

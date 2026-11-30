@@ -286,94 +286,138 @@ window.WEALTH_DATA = {
     }
   ],
 
-  // Dynamic Synthesizer: Builds a completely tailored 5-slide TikTok post for ANY topic or live trend
+  // Anti-Repeat Multi-Framework Synthesizer (8 distinct storytelling & strategy frameworks)
+  _frameworkCursor: 0,
   synthesizePostFromTopic: function (topic, pillar, hookOverride, formatOverride) {
     const cleanTopic = (topic || "Kebiasaan Finansial Cerdas").trim();
     const chosenPillar = pillar || "Wealth Mindset";
     const themes = ["midnight-gold", "emerald-wealth", "obsidian-minimal", "editorial-ivory"];
-    const theme = themes[Math.floor(Math.random() * themes.length)];
-    const isVideo = (formatOverride || "").toLowerCase().includes("video") || Math.random() > 0.45;
+    const theme = themes[this._frameworkCursor % themes.length];
+    const isVideo = (formatOverride || "").toLowerCase().includes("video") || (this._frameworkCursor % 2 === 0);
     const format = isVideo ? "TikTok Video 9:16 (16s Motion)" : "TikTok Carousel (5 Slides)";
     const primeSlots = ["12:15 WIB", "18:30 WIB", "19:30 WIB", "20:00 WIB"];
-    const bestTime = primeSlots[Math.floor(Math.random() * primeSlots.length)];
-    const viralScore = 91 + Math.floor(Math.random() * 8);
+    const bestTime = primeSlots[this._frameworkCursor % primeSlots.length];
+    const viralScore = 92 + (this._frameworkCursor % 7);
 
-    const hook = hookOverride || `Banyak orang salah langkah soal "${cleanTopic}"—padahal satu perubahan kecil ini bisa menyelamatkan cashflow-mu.`;
-
-    const pillarBlueprints = {
-      "Investasi Pemula": {
+    const frameworks = [
+      {
+        name: "Myth-Buster (Patahkan Mitos)",
+        hook: hookOverride || `Hampir semua orang diajari cara yang keliru soal "${cleanTopic}"—ini fakta sebenarnya.`,
         slides: [
-          { tag: "HOOK", headline: cleanTopic, body: hook },
-          { tag: "MITOS UMUM", headline: "Jangan tunggu punya modal puluhan juta untuk mulai.", body: "Yang paling menentukan di investasi bukan besar modal awal, tapi konsistensi & waktu compounding." },
-          { tag: "PRINSIP AMAN", headline: "Pahami risiko & pakai 100% uang dingin.", body: "Pastikan dana darurat sudah aman dulu agar kamu tidak panik menjual aset saat pasar turun." },
-          { tag: "LANGKAH NYATA", headline: "Otomatiskan investasi di hari gajian (DCA).", body: "Sisihkan 10–20% penghasilan secara rutin tiap bulan tanpa perlu menebak waktu terbaik pasar." },
-          { tag: "SIMPAN INI", headline: "Waktu terbaik menanam pohon aset adalah hari ini.", body: "Follow @bangunfinansial.id untuk panduan investasi pemula yang tenang & terukur." }
+          { tag: "MITOS VS FAKTA", headline: cleanTopic, body: hookOverride || "Kebanyakan orang mengikuti nasihat lama yang justru bikin keuangan jalan di tempat." },
+          { tag: "MITOS LAMA", headline: "Banyak yang mengira kuncinya cuma kerja lebih keras.", body: `Padahal tanpa strategi yang tepat di topik ${cleanTopic.toLowerCase()}, hasil kerja keras mudah menguap.` },
+          { tag: "REALITA BARU", headline: "Yang membedakan adalah sistem & keputusan harian.", body: "Orang yang tenang finansial merancang aturan otomatis sebelum emosi ikut campur." },
+          { tag: "PERBAIKAN CEPAT", headline: "Ubah 1 hal ini minggu ini juga.", body: "Catat alurnya, pisahkan posnya, dan evaluasi hasilnya 7 hari dari sekarang." },
+          { tag: "SAVE & SHARE", headline: "Berhenti ikut arus. Mulai bangun fondasimu sendiri.", body: "Komen 'SETUJU' kalau kamu baru sadar soal ini • Follow @bangunfinansial.id." }
         ],
-        hashtags: ["#investasipemula", "#bangunfinansial", "#reksadana", "#emas", "#compoundinterest"]
+        caption: `Mitos soal "${cleanTopic}" ini sering banget bikin orang salah langkah bertahun-tahun. Kamu pernah ngalamin yang mana? Tulis di komen!`,
+        dialogue: [
+          { agent: "nadia", text: `Angle 'Myth-Buster' untuk "${cleanTopic.slice(0, 38)}" lagi gampang memicu perdebatan sehat di kolom komentar FYP!` },
+          { agent: "raka", text: `Aku patahkan dulu asumsi umum di slide 2, baru kasih realita barunya di slide 3 biar audiens merasa 'oh iya juga ya!'.` },
+          { agent: "bima", text: `Pakai format ${isVideo ? "Video 9:16 tempo 2.5s" : "Carousel 5 Slide"} tema ${theme} biar kontras antara Mitos vs Fakta langsung kebaca.` },
+          { agent: "sinta", text: `Mantap! Beda total dari post sebelumnya. Aku kunci slot ${bestTime} buat kejar komentar & saves!` }
+        ]
       },
-      "Money Management": {
+      {
+        name: "Simulasi Angka Nyata (Rp)",
+        hook: hookOverride || `Coba kita hitung pakai angka rupiah nyata soal "${cleanTopic}"—hasilnya bikin kaget.`,
         slides: [
-          { tag: "REALITA", headline: cleanTopic, body: hook },
-          { tag: "AKAR MASALAH", headline: "Bukan cuma soal gaji—tapi soal ke mana uang mengalir.", body: "Tanpa batas anggaran yang jelas, kebocoran kecil harian pelan-pelan menghabiskan 30% penghasilan." },
-          { tag: "SISTEM BARU", headline: "Pisahkan pos wajib, pos masa depan, & pos hiburan.", body: "Begitu uang masuk, langsung kunci tabungan di depan sebelum mulai belanja kebutuhan harian." },
-          { tag: "EVALUASI 10 MENIT", headline: "Lakukan cek cashflow rutin setiap Minggu malam.", body: "Catat 3 pengeluaran terbesar minggu ini dan potong 1 kebiasaan yang tidak memberi nilai tambah." },
-          { tag: "AKSI HARI INI", headline: "Kendalikan uangmu, atau uang yang mengendalikan hidupmu.", body: "Simpan & follow @bangunfinansial.id biar makin rapi mengatur keuangan!" }
+          { tag: "HITUNG NYATA", headline: cleanTopic, body: hookOverride || "Jangan cuma teori—lihat dampak angka rupiahnya ke dompetmu dalam 12 bulan." },
+          { tag: "SKENARIO A", headline: "Bocor Rp35.000/hari terlihat sepele.", body: "Tapi dalam 1 tahun itu Rp12,7 juta—setara 2–3 bulan biaya hidup wajib!" },
+          { tag: "SKENARIO B", headline: "Alihkan separuhnya saja (Rp500rb/bulan).", body: "Dalam 3 tahun + compounding 6–8%/tahun, terkumpul Rp20 juta+ tanpa terasa menyiksa." },
+          { tag: "CARA MULAI", headline: "Kunci angkanya di tanggal gajian, bukan sisa akhir bulan.", body: `Terapkan langsung ke kasus ${cleanTopic.slice(0, 42)} mulai gajian terdekat.` },
+          { tag: "CONTEKAN", headline: "Angka kecil yang konsisten selalu mengalahkan niat besar yang ditunda.", body: "Simpan hitungan ini & follow @bangunfinansial.id buat simulasi keuangan lainnya!" }
         ],
-        hashtags: ["#aturkeuangan", "#cashflow", "#bangunfinansial", "#manajemenkeuangan", "#antiboncos"]
+        caption: `Kadang kita butuh lihat angka nyatanya dulu baru sadar dampaknya. Menurut kamu Rp500rb/bulan realistis nggak untuk mulai?`,
+        dialogue: [
+          { agent: "nadia", text: `Konten dengan hitungan angka rupiah konkret untuk "${cleanTopic.slice(0, 36)}" punya save rate 3x lebih tinggi dari quote biasa.` },
+          { agent: "raka", text: `Aku bikin perbandingan Skenario A vs Skenario B pakai Rp35rb/hari & Rp500rb/bulan biar langsung relate sama gaji pekerja ID.` },
+          { agent: "bima", text: `Angka rupiahnya aku tonjolkan di tengah slide dengan tema ${theme} supaya jadi 'contekan wajib simpan'.` },
+          { agent: "sinta", text: `Approved! Masuk jadwal ${bestTime}—target minimal 5% save rate untuk bantu algoritma akun baru.` }
+        ]
       },
-      "Financial Habits": {
+      {
+        name: "Unpopular Opinion (Kontras Tajam)",
+        hook: hookOverride || `Pendapat tidak populer soal "${cleanTopic}"—tapi justru ini yang menyelamatkan keuanganmu.`,
         slides: [
-          { tag: "HABIT BARU", headline: cleanTopic, body: hook },
-          { tag: "KENAPA SULIT", headline: "Mengandalkan niat saja hampir selalu kalah oleh emosi.", body: "Iklan, diskon, dan FOMO dirancang untuk membuatmu mengambil keputusan finansial secara impulsif." },
-          { tag: "ATURAN MIKRO", headline: "Pasang jeda & sistem otomatis di rekeningmu.", body: "Buat kebiasaan baik jadi mudah (auto-debet tabungan) dan kebiasaan boros jadi sedikit ribet." },
-          { tag: "EFEK 1 TAHUN", headline: "Kebiasaan kecil Rp25rb/hari = Rp9 juta+ setahun.", body: "Saat dilakukan konsisten, perubahan 1% per minggu menciptakan jarak kekayaan yang masif." },
-          { tag: "SIMPAN INI", headline: "Masa depan finansialmu adalah cerminan kebiasaan harianmu.", body: "Follow @bangunfinansial.id untuk 1 kebiasaan uang sehat setiap hari." }
+          { tag: "UNPOPULAR OPINION", headline: cleanTopic, body: hookOverride || "Banyak orang tersinggung mendengar ini, padahal ini kunci keluar dari stres uang." },
+          { tag: "KEBENARAN PAHIT", headline: "Masalahnya jarang di kurangnya informasi.", body: "Kita tahu apa yang benar, tapi tetap memilih kenyamanan instan hari ini." },
+          { tag: "SUDUT PANDANG BARU", headline: "Disiplin finansial bukan membatasi hidup—tapi melindungi kebebasanmu.", body: `Kalau kamu bereskan ${cleanTopic.slice(0, 40)} sekarang, 2 tahun lagi kamu bakal berterima kasih pada diri sendiri.` },
+          { tag: "TES JUJUR", headline: "Tanya dirimu: keputusan uangmu hari ini untuk pamer atau untuk tenang?", body: "Jawaban jujurmu menentukan kondisi saldo 5 tahun mendatang." },
+          { tag: "DISKUSI", headline: "Setuju atau kurang setuju? Tulis pendapatmu di komentar.", body: "Follow @bangunfinansial.id untuk perspektif finansial jujur tanpa basa-basi." }
         ],
-        hashtags: ["#kebiasaanfinansial", "#financialhabits", "#bangunfinansial", "#tipskeuangan", "#hematcerdas"]
+        caption: `Mungkin agak menohok soal "${cleanTopic}", tapi lebih baik sadar sekarang daripada menyesal 5 tahun lagi. Kamu tim setuju atau beda pendapat?`,
+        dialogue: [
+          { agent: "raka", text: `Biar nggak monoton, kali ini aku pakai format Unpopular Opinion buat "${cleanTopic.slice(0, 38)}"—nada lebih tegas & reflektif.` },
+          { agent: "nadia", text: `Bagus banget Rak! Konten opini tegas gini biasanya bikin orang betah baca ulang & ramai komen pro-kontra.` },
+          { agent: "bima", text: `Aku pakai gaya editorial bersih tema ${theme}—tanpa hiasan berlebihan supaya kalimatnya langsung menusuk.` },
+          { agent: "sinta", text: `Keren! Aku pasang di slot malam ${bestTime} pas audiens lagi santai scrolling & suka diskusi di komentar.` }
+        ]
       },
-      "Build Wealth": {
+      {
+        name: "Audit 5 Menit (Actionable Checklist)",
+        hook: hookOverride || `Luangkan 5 menit hari ini untuk audit "${cleanTopic}"—sebelum dompetmu makin bocor.`,
         slides: [
-          { tag: "WEALTH", headline: cleanTopic, body: hook },
-          { tag: "PERSPEKTIF", headline: "Berhemat menyelamatkan uang. Aset & skill melipatgandakannya.", body: "Fokus bangun 2 mesin sekaligus: tingkatkan nilai dirimu dan alihkan surplusnya ke aset produktif." },
-          { tag: "STRATEGI", headline: "Beli aset dulu, biarkan hasil aset yang beli gaya hidup.", body: "Jangan tukar waktu kerja kerasmu dengan liabilitas yang nilainya terus turun tiap tahun." },
-          { tag: "EKSEKUSI", headline: "Sisihkan 1 jam/hari untuk upgrade skill penghasil income.", body: "Tambahan income yang langsung diinvestasikan mempercepat target kebebasan finansial 3x lipat." },
-          { tag: "QUOTE", headline: "Bangun aset dalam diam. Nikmati ketenangannya seumur hidup.", body: "Save & follow @bangunfinansial.id untuk strategi bangun wealth dari nol." }
+          { tag: "AUDIT 5 MENIT", headline: cleanTopic, body: hookOverride || "Cek 3 indikator cepat ini untuk tahu apakah keuanganmu aman atau sedang zona merah." },
+          { tag: "CEK #1", headline: "Buka mutasi 30 hari terakhir sekarang juga.", body: "Tandai semua transaksi yang sebenarnya tidak meningkatkan kualitas hidupmu." },
+          { tag: "CEK #2", headline: "Hitung rasio cicilan & kewajiban tetapmu.", body: "Idealnya total cicilan konsumtif tidak pernah melewati 20–30% penghasilan bulanan." },
+          { tag: "CEK #3", headline: "Pastikan ada 1 pos otomatis untuk masa depan.", body: `Dengan membereskan ${cleanTopic.slice(0, 38)}, kamu langsung naik 1 level lebih aman.` },
+          { tag: "CHALLENGE", headline: "Dari 3 cek tadi, berapa yang sudah aman di kamu? (0/3, 1/3, 2/3, 3/3)", body: "Tulis skormu di komentar & simpan post ini • @bangunfinansial.id" }
         ],
-        hashtags: ["#buildwealth", "#bangunaset", "#bangunfinansial", "#financialfreedom", "#sideincome"]
+        caption: `Coba jujur cek skormu soal "${cleanTopic}" hari ini—kamu di 1/3, 2/3, atau sudah 3/3? Komen di bawah!`,
+        dialogue: [
+          { agent: "sinta", text: `Untuk menaikkan interaksi dari 1 follower, kita butuh format interaktif! Gimana kalau "${cleanTopic.slice(0, 34)}" dijadikan Audit 5 Menit berskor?` },
+          { agent: "raka", text: `Jenius! Slide 5 aku tutup pakai skor 0/3 sampai 3/3 biar orang refleks ngetik skornya di kolom komentar.` },
+          { agent: "nadia", text: `Komentar angka kayak '2/3' gampang banget memancing algoritma TikTok mendorong video ke batch penonton berikutnya!` },
+          { agent: "bima", text: `Checklist-nya aku tata rapi pakai tema ${theme}—enak di-screenshot dan langsung kelihatan profesional.` }
+        ]
+      },
+      {
+        name: "Challenge 7 Hari (Series Builder)",
+        hook: hookOverride || `Ikuti tantangan 7 hari soal "${cleanTopic}"—lihat bedanya di akhir minggu!`,
+        slides: [
+          { tag: "7-DAY CHALLENGE", headline: cleanTopic, body: hookOverride || "Jangan cuma baca tips finansial—buktikan sendiri dalam 7 hari ke depan." },
+          { tag: "HARI 1–2", headline: "Catat setiap rupiah yang keluar tanpa menghakimi diri sendiri.", body: "Kesadaran adalah langkah pertama; kamu tidak bisa memperbaiki apa yang tidak kamu ukur." },
+          { tag: "HARI 3–5", headline: "Terapkan aturan jeda & batasi 1 pos pengeluaran bocor.", body: `Fokuskan energimu untuk membereskan akar masalah ${cleanTopic.slice(0, 38)}.` },
+          { tag: "HARI 6–7", headline: "Pindahkan seluruh uang yang berhasil dihemat ke rekening aset.", body: "Lihat angka nyatanya—sekecil apa pun, itu bukti kamu pegang kendali atas uangmu." },
+          { tag: "PART 2?", headline: "Komen 'IKUT' kalau mau mulai Hari 1 besok & Follow buat update Part 2!", body: "@bangunfinansial.id • Bangun kebiasaan finansial bareng dari nol." }
+        ],
+        caption: `Siapa yang berani coba 7-Day Challenge soal "${cleanTopic}" mulai besok? Komen "IKUT" biar kita saling ingatkan di Part 2!`,
+        dialogue: [
+          { agent: "nadia", text: `Akun baru paling cepat dapat followers kalau bikin Challenge/Series! Penonton bakal klik Follow buat nunggu Part 2.` },
+          { agent: "raka", text: `Sip! Topik "${cleanTopic.slice(0, 36)}" aku pecah jadi roadmap Hari 1–2, Hari 3–5, dan Hari 6–7 biar gampang diikuti.` },
+          { agent: "bima", text: `Aku kasih label '7-DAY CHALLENGE' yang bold di slide 1 + tema ${theme} biar langsung terasa kayak gerakan komunitas.` },
+          { agent: "sinta", text: `Jadwal dikunci di ${bestTime}. Kalau komen 'IKUT' ramai, 3 hari lagi kita langsung rilis Part 2-nya!` }
+        ]
       }
-    };
+    ];
 
-    const bp = pillarBlueprints[chosenPillar] || {
-      slides: [
-        { tag: "MINDSET", headline: cleanTopic, body: hook },
-        { tag: "POLA PIKIR", headline: "Orang yang tenang finansial fokus pada nilai, bukan gengsi.", body: "Validasi sosial hanya bertahan 5 menit, tapi beban cicilannya bisa menghantui berbulan-bulan." },
-        { tag: "PRINSIP INTI", headline: "Uang adalah alat membeli waktu dan pilihan hidup.", body: "Semakin sehat fondasi keuanganmu, semakin bebas kamu menentukan arah hidupmu sendiri." },
-        { tag: "LANGKAH PERTAMA", headline: "Mulai dari 1 keputusan finansial sadar hari ini.", body: "Tanya ke diri sendiri sebelum bayar: apakah ini mendekatkanku ke kebebasan finansial?" },
-        { tag: "REFLEKSI", headline: "Kaya bukan soal pamer, tapi soal hidup tanpa cemas.", body: "Simpan & kirim ke teman yang lagi sama-sama bangun masa depan bareng @bangunfinansial.id." }
-      ],
-      hashtags: ["#wealthmindset", "#bangunfinansial", "#edukasikeuangan", "#mindsetkaya", "#tiktokedukasi"]
+    const fw = frameworks[this._frameworkCursor % frameworks.length];
+    this._frameworkCursor += 1;
+
+    const pillarTags = {
+      "Investasi Pemula": ["#investasipemula", "#bangunfinansial", "#reksadana", "#emas", "#compoundinterest"],
+      "Money Management": ["#aturkeuangan", "#cashflow", "#bangunfinansial", "#manajemenkeuangan", "#antiboncos"],
+      "Financial Habits": ["#kebiasaanfinansial", "#financialhabits", "#bangunfinansial", "#tipskeuangan", "#hematcerdas"],
+      "Build Wealth": ["#buildwealth", "#bangunaset", "#bangunfinansial", "#financialfreedom", "#sideincome"],
+      "Wealth Mindset": ["#wealthmindset", "#bangunfinansial", "#edukasikeuangan", "#mindsetkaya", "#tiktokedukasi"]
     };
 
     return {
       title: cleanTopic.length > 56 ? cleanTopic.slice(0, 56) + "…" : cleanTopic,
       pillar: chosenPillar,
-      hook,
+      hook: fw.hook,
       format,
       viralScore,
-      estViews: `${180 + Math.floor(Math.random() * 220)}K - ${480 + Math.floor(Math.random() * 450)}K`,
+      estViews: `${180 + (this._frameworkCursor * 37) % 240}K - ${480 + (this._frameworkCursor * 53) % 450}K`,
       bestTime,
       theme,
       audioVibe: isVideo ? "Cinematic Minimalist Piano • 90 BPM" : "Warm Lo-Fi Focus • 88 BPM",
-      researchNote: `Diramu khusus dari eksplorasi tren terbaru untuk memperluas jangkauan pillar ${chosenPillar} di @bangunfinansial.id.`,
-      caption: `${hook} Simpan post ini biar nggak lupa dipraktikkan bulan ini! Menurut kamu bagian mana yang paling relate?`,
-      hashtags: bp.hashtags,
-      slides: bp.slides,
-      dialogue: [
-        { agent: "nadia", text: `Aku baru scan tren terbaru: topik "${cleanTopic.slice(0, 42)}" lagi punya momentum tinggi & kompetisinya masih longgar!` },
-        { agent: "raka", text: `Menarik! Aku ramu angle baru khusus pilar ${chosenPillar} biar beda dari post kita sebelumnya, dengan hook: "${hook.slice(0, 68)}..."` },
-        { agent: "bima", text: `Untuk topik ini aku pilih format ${isVideo ? "Video Motion 9:16" : "Carousel 5 Slide"} tema ${theme} supaya stop-scroll rate maksimal.` },
-        { agent: "sinta", text: `Cakep! Ini sekaligus menyeimbangkan pilar konten @bangunfinansial.id. Aku jadwalkan di prime time ${bestTime}!` }
-      ]
+      researchNote: `Framework: ${fw.name} • Diramu khusus untuk pilar ${chosenPillar} agar tidak mengulang pola konten sebelumnya.`,
+      caption: fw.caption,
+      hashtags: pillarTags[chosenPillar] || pillarTags["Wealth Mindset"],
+      slides: fw.slides,
+      dialogue: fw.dialogue
     };
   },
 
