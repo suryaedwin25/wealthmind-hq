@@ -34,12 +34,12 @@ def save_state(payload):
     )
 
 
-def call_llm_json(provider, api_key, prompt):
+def call_llm_json(provider, api_key, prompt, model_name=None):
     provider = (provider or "gemini").lower().strip()
     if provider == "groq":
         url = "https://api.groq.com/openai/v1/chat/completions"
         body = json.dumps({
-            "model": "llama-3.3-70b-versatile",
+            "model": model_name or "llama-3.3-70b-versatile",
             "response_format": {"type": "json_object"},
             "temperature": 0.9,
             "messages": [
@@ -62,25 +62,37 @@ def call_llm_json(provider, api_key, prompt):
             text = data["choices"][0]["message"]["content"]
             return json.loads(text)
 
-    # Default: Google Gemini (Free tier via Google AI Studio)
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    body = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.95}
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-        return json.loads(text)
+    # Latest Gemini 4 & 3.8 Flash lineup with automatic fallback
+    preferred = (model_name or "gemini-4-hydrogen").strip()
+    fallback_chain = [preferred] + [
+        m for m in ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+        if m != preferred
+    ]
+    last_err = None
+    for mid in fallback_chain:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{mid}:generateContent?key={api_key}"
+            body = json.dumps({
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.95}
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=35) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(text)
+        except Exception as e:
+            last_err = e
+            continue
+    raise last_err or RuntimeError("All Gemini models failed")
 
 
-def call_gemini_brainstorm(api_key, topic, pillar, account_handle, existing_titles=None, followers=1, provider="gemini"):
+def call_gemini_brainstorm(api_key, topic, pillar, account_handle, existing_titles=None, followers=1, provider="gemini", model_name=None):
     avoid_list = ", ".join(existing_titles or []) or "Belum ada"
     prompt = f"""
 Kamu adalah tim 4 AI Agent konten TikTok finansial & wealth building Indonesia untuk akun {account_handle} (saat ini baru punya {followers} followers, target tembus 1.000→10.000 followers organik):
@@ -124,10 +136,10 @@ Balas HANYA dalam format JSON valid tanpa markdown fence:
   ]
 }}
 """
-    return call_llm_json(provider, api_key, prompt)
+    return call_llm_json(provider, api_key, prompt, model_name=model_name)
 
 
-def call_llm_explore(api_key, provider, account_handle, existing_titles, followers, live_headlines):
+def call_llm_explore(api_key, provider, account_handle, existing_titles, followers, live_headlines, model_name=None):
     avoid_list = "; ".join(existing_titles or []) or "Belum ada"
     news_list = "; ".join(live_headlines[:6] or []) or "Tidak ada headline live"
     prompt = f"""
@@ -155,10 +167,10 @@ Balas HANYA dalam JSON valid:
   ]
 }}
 """
-    return call_llm_json(provider, api_key, prompt)
+    return call_llm_json(provider, api_key, prompt, model_name=model_name)
 
 
-def call_llm_chat(api_key, provider, account_handle, message, target, existing_titles, followers):
+def call_llm_chat(api_key, provider, account_handle, message, target, existing_titles, followers, model_name=None):
     avoid_list = "; ".join(existing_titles or []) or "Belum ada"
     prompt = f"""
 Kamu menggerakkan tim 4 AI Agent kantor untuk akun TikTok finansial {account_handle} (saat ini {followers} followers).
@@ -182,7 +194,7 @@ Balas HANYA JSON valid:
   ]
 }}
 """
-    return call_llm_json(provider, api_key, prompt)
+    return call_llm_json(provider, api_key, prompt, model_name=model_name)
 
 
 def fetch_live_tiktok_finance_trends():
@@ -293,7 +305,9 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/ai/brainstorm":
             try:
                 payload = self._read_json()
-                provider = payload.get("aiProvider", "gemini")
+                raw_provider = payload.get("aiProvider", "gemini-4-hydrogen")
+                provider = "groq" if raw_provider == "groq" else "gemini"
+                model_name = None if provider == "groq" else (raw_provider if raw_provider.startswith("gemini-") else "gemini-4-hydrogen")
                 api_key = (payload.get("geminiApiKey") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or "").strip()
                 if not api_key:
                     self._send_json({"mode": "local", "reason": "No LLM API key configured"})
@@ -306,8 +320,9 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
                     existing_titles=payload.get("existingTitles", []),
                     followers=payload.get("followers", 1),
                     provider=provider,
+                    model_name=model_name,
                 )
-                self._send_json({"mode": "llm", "provider": provider, "post": result})
+                self._send_json({"mode": "llm", "provider": raw_provider, "post": result})
             except Exception as e:
                 self._send_json({"mode": "local", "error": str(e)})
             return
@@ -315,7 +330,9 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/ai/explore":
             try:
                 payload = self._read_json()
-                provider = payload.get("aiProvider", "gemini")
+                raw_provider = payload.get("aiProvider", "gemini-4-hydrogen")
+                provider = "groq" if raw_provider == "groq" else "gemini"
+                model_name = None if provider == "groq" else (raw_provider if raw_provider.startswith("gemini-") else "gemini-4-hydrogen")
                 api_key = (payload.get("geminiApiKey") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or "").strip()
                 if not api_key:
                     self._send_json({"mode": "local", "reason": "No LLM API key configured"})
@@ -327,8 +344,9 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
                     existing_titles=payload.get("existingTitles", []),
                     followers=payload.get("followers", 1),
                     live_headlines=payload.get("liveHeadlines", []),
+                    model_name=model_name,
                 )
-                self._send_json({"mode": "llm", "provider": provider, "data": result})
+                self._send_json({"mode": "llm", "provider": raw_provider, "data": result})
             except Exception as e:
                 self._send_json({"mode": "local", "error": str(e)})
             return
@@ -336,7 +354,9 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/ai/chat":
             try:
                 payload = self._read_json()
-                provider = payload.get("aiProvider", "gemini")
+                raw_provider = payload.get("aiProvider", "gemini-4-hydrogen")
+                provider = "groq" if raw_provider == "groq" else "gemini"
+                model_name = None if provider == "groq" else (raw_provider if raw_provider.startswith("gemini-") else "gemini-4-hydrogen")
                 api_key = (payload.get("geminiApiKey") or os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or "").strip()
                 if not api_key:
                     self._send_json({"mode": "local", "reason": "No LLM API key configured"})
@@ -349,8 +369,9 @@ class WealthMindHandler(SimpleHTTPRequestHandler):
                     target=payload.get("target", "team"),
                     existing_titles=payload.get("existingTitles", []),
                     followers=payload.get("followers", 1),
+                    model_name=model_name,
                 )
-                self._send_json({"mode": "llm", "provider": provider, "replies": result.get("replies", [])})
+                self._send_json({"mode": "llm", "provider": raw_provider, "replies": result.get("replies", [])})
             except Exception as e:
                 self._send_json({"mode": "local", "error": str(e)})
             return

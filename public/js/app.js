@@ -206,7 +206,7 @@
     const aiBtn = $("btn-ai-status");
     if (aiBtn) {
       const hasKey = !!(state.settings.geminiApiKey && state.settings.geminiApiKey.trim());
-      const prov = (state.settings.aiProvider || "gemini").toUpperCase();
+      const prov = (state.settings.aiProvider || "gemini-4-hydrogen").toUpperCase();
       aiBtn.textContent = hasKey ? `🧠 AI Brain: LIVE (${prov})` : "⚙️ Mode Lokal (Pasang Free AI Key)";
       aiBtn.style.borderColor = hasKey ? "rgba(16,185,129,0.6)" : "rgba(245,196,81,0.45)";
       aiBtn.style.color = hasKey ? "#34d399" : "#f5c451";
@@ -799,7 +799,9 @@
     $("set-handle").value = state.settings.accountHandle || "@bangunfinansial.id";
     $("set-niche").value = state.settings.niche || "";
     $("set-publish-mode").value = state.settings.autoPublishMode || "approval";
-    $("set-ai-provider").value = state.settings.aiProvider || "gemini";
+    $("set-ai-provider").value = (state.settings.aiProvider && state.settings.aiProvider !== "gemini")
+      ? state.settings.aiProvider
+      : "gemini-4-hydrogen";
     $("set-gemini-key").value = state.settings.geminiApiKey || "";
     $("set-webhook-url").value = state.settings.webhookUrl || "";
     $("set-tiktok-token").value = state.settings.tiktokToken || "";
